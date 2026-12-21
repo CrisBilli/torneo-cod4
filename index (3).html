@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torneo COD4 – Cerca e distruggi</title>
+<meta name="claude:search" content="Pagina di un torneo amatoriale di Call of Duty 4 in modalità Cerca e distruggi (Search and Destroy). I giocatori si iscrivono indicando il proprio livello, alla chiusura delle iscrizioni la pagina forma squadre equilibrate e genera gironi e playoff a doppia eliminazione con ripescaggio. Stile militare color sabbia e verde oliva, con conto alla rovescia in stile timer della bomba. Simile a un tabellone torneo o bracket generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#D7D1BA; --surface:#E8E3D1; --surface2:#DFD9C4; --ink:#1D2215; --muted:#5C5B48;
+  --olive:#4A5320; --olive-soft:#C9C9A4; --signal:#C9501A; --line:#AFA88E; --win:#3D6A2B;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#171A11; --surface:#21251A; --surface2:#2A2F21; --ink:#E4E0CC; --muted:#A09E87;
+    --olive:#A3AE62; --olive-soft:#3A4027; --signal:#F07A33; --line:#3B402D; --win:#8DBB6C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171A11; --surface:#21251A; --surface2:#2A2F21; --ink:#E4E0CC; --muted:#A09E87;
+  --olive:#A3AE62; --olive-soft:#3A4027; --signal:#F07A33; --line:#3B402D; --win:#8DBB6C;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img{max-width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.stencil{font-family:"Black Ops One","Impact","Arial Black",sans-serif;font-weight:400;letter-spacing:.01em}
+.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+
+/* hero */
+.hero{padding-top:48px;padding-bottom:30px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;border-bottom:3px solid var(--ink)}
+.hero h1{margin:0;font-size:clamp(2.1rem,6vw,3.6rem);line-height:1;color:var(--ink)}
+.hero .sub{margin:10px 0 0;color:var(--muted);font-size:1.05rem;max-width:46ch}
+.timer{text-align:right}
+.timer .lbl{font-size:.95rem;color:var(--muted)}
+.timer .digits{font-family:"Black Ops One","Impact",sans-serif;font-size:clamp(2rem,7vw,3.4rem);line-height:1;color:var(--signal);font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer .digits.idle{color:var(--olive)}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.timer{text-align:left}}
+
+/* soldati di sfondo */
+.hero{position:relative;overflow:hidden}
+.hero > div{position:relative;z-index:1}
+.scene{position:absolute;right:clamp(0px,22vw,250px);bottom:-2px;height:118%;width:min(520px,60%);z-index:0;color:var(--ink);opacity:.2;pointer-events:none}
+.bgsquad{position:fixed;left:0;right:0;bottom:0;height:38vh;z-index:-1;color:var(--olive);opacity:.08;pointer-events:none}
+@media (max-width:640px){.scene{opacity:.12;width:100%;right:0;height:100%}.bgsquad{height:26vh}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene{opacity:.26}:root:not([data-theme="light"]) .bgsquad{opacity:.1}}
+:root[data-theme="dark"] .scene{opacity:.26}
+:root[data-theme="dark"] .bgsquad{opacity:.1}
+
+/* immagine di sfondo opzionale: file sfondo.jpg accanto a index.html */
+body{overflow-x:hidden}
+.has-bg .hero{overflow:visible;padding-top:110px;padding-bottom:36px}
+.has-bg .hero::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:0;
+  background:linear-gradient(to right,color-mix(in srgb,var(--bg) 88%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 38%,color-mix(in srgb,var(--bg) 20%,transparent) 62%,color-mix(in srgb,var(--bg) 70%,transparent) 100%),
+             var(--hero-img) center 30%/cover no-repeat}
+.has-bg .scene{display:none}
+.has-bg .timer{text-shadow:0 0 18px var(--bg),0 0 6px var(--bg)}
+.has-bg .hero h1,.has-bg .hero .sub{text-shadow:0 0 14px var(--bg)}
+@media (max-width:640px){.has-bg .hero{padding-top:70px}.has-bg .hero::before{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--hero-img) center/cover no-repeat}}
+
+/* nav */
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;padding:12px 14px 10px;color:var(--muted);text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:1.08rem;border-bottom:3px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--olive)}
+nav.tabs a:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+nav.tabs a .n{font-size:.85rem;color:var(--muted);margin-left:4px}
+
+main{padding:28px 0 64px}
+h2{font-family:"Black Ops One","Impact",sans-serif;font-weight:400;font-size:1.7rem;margin:0 0 6px}
+h3{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:1.3rem;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:72ch}
+.muted{color:var(--muted)}
+.lead{font-size:1.1rem}
+.notice{border-left:4px solid var(--signal);background:var(--surface);padding:12px 16px;margin:0 0 20px;max-width:72ch}
+.notice.ok{border-left-color:var(--olive)}
+
+/* form */
+form .row{margin:0 0 18px;max-width:560px}
+label.l{display:block;font-weight:600;margin-bottom:6px}
+.hint{display:block;color:var(--muted);font-size:.92rem;margin-top:4px}
+input[type=text],input[type=number],input[type=datetime-local],select,textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:9px 11px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.choices{display:grid;gap:6px}
+.choices label{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);padding:9px 12px;cursor:pointer}
+.choices label:has(input:checked){border-color:var(--olive);box-shadow:inset 4px 0 0 var(--olive)}
+.range{display:flex;gap:14px;align-items:center}
+.range input{flex:1;accent-color:var(--olive)}
+.range output{font-family:"Black Ops One",sans-serif;font-size:1.6rem;min-width:2.2ch;text-align:right;color:var(--olive)}
+.check{display:flex;gap:10px;align-items:center}
+.check input{width:18px;height:18px;accent-color:var(--olive)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 1rem "Barlow",sans-serif;cursor:pointer;border-radius:2px;padding:10px 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink)}
+button.warn{border-color:var(--signal);background:transparent;color:var(--signal)}
+button.warn.armed{background:var(--signal);color:var(--bg)}
+button.small{padding:5px 10px;font-size:.9rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+/* lists */
+.count{display:flex;gap:28px;align-items:baseline;flex-wrap:wrap;margin:6px 0 22px}
+.count .big{font-family:"Black Ops One",sans-serif;font-size:3.4rem;line-height:1;color:var(--olive)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:"Barlow Condensed",sans-serif;font-weight:600;color:var(--muted);font-size:1rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--surface)}
+td input[type=number]{width:72px;padding:5px 7px}
+
+/* teams */
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.team{background:var(--surface);border-left:6px solid var(--olive);padding:14px 16px}
+.team h4{margin:0;font-family:"Black Ops One",sans-serif;font-weight:400;font-size:1.35rem}
+.team .avg{color:var(--muted);font-size:.92rem;margin:2px 0 8px}
+.team ul{list-style:none;margin:0;padding:0}
+.team li{padding:4px 0;border-top:1px solid var(--line)}
+.team li .cap{color:var(--signal);margin-left:6px;font-size:.88rem}
+.balance{margin:18px 0 0}
+
+/* bracket */
+.next{background:var(--ink);color:var(--bg);padding:16px 18px;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+.next .vs{font-family:"Black Ops One",sans-serif;font-size:1.5rem}
+.next .meta{opacity:.75}
+.champ{border:3px solid var(--signal);padding:18px 20px;margin:0 0 26px}
+.champ .name{font-family:"Black Ops One",sans-serif;font-size:2.2rem;color:var(--signal);line-height:1.1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-items:start}
+.col h4{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:1.15rem;color:var(--muted)}
+.match{border:1px solid var(--line);background:var(--surface);margin:0 0 12px}
+.match .head{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font-size:.88rem;color:var(--muted);border-bottom:1px solid var(--line)}
+.match .side{display:flex;justify-content:space-between;gap:10px;padding:7px 10px}
+.match .side + .side{border-top:1px dashed var(--line)}
+.match .side.w{font-weight:700}
+.match .side.w .sc{color:var(--win)}
+.match .side .tbd{color:var(--muted);font-style:italic}
+.match .sc{font-variant-numeric:tabular-nums;font-weight:700}
+.match .maps{padding:6px 10px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line)}
+.match .edit{padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface2)}
+.match .edit input{width:62px;padding:5px 7px}
+.match.live{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--signal)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+
+.admin section{border-top:2px solid var(--ink);padding-top:14px;margin-top:30px}
+.admin section:first-of-type{margin-top:10px}
+dl.rules{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;max-width:760px}
+dl.rules dt{font-weight:600}
+dl.rules dd{margin:0}
+ol.steps{padding-left:20px;max-width:72ch}
+ol.steps li{margin-bottom:8px}
+
+ol.flow{list-style:none;counter-reset:f;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:3px solid var(--ink)}
+ol.flow li{counter-increment:f;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+ol.flow li::before{content:counter(f);display:block;font-family:"Black Ops One",sans-serif;font-size:1.6rem;color:var(--signal);line-height:1.1}
+ol.flow li strong{display:block}
+ol.flow li span{color:var(--muted);font-size:.95rem}
+.faq dt{font-weight:600;margin-top:14px}
+.faq dd{margin:4px 0 0;max-width:72ch}
+.shot{display:block;width:100%;padding:0;border:0;border-top:1px solid var(--line);background:var(--surface2);cursor:zoom-in;border-radius:0}
+.shot img{display:block;width:100%;height:110px;object-fit:cover}
+.noshot{padding:6px 10px;font-size:.88rem;color:var(--signal);border-top:1px solid var(--line)}
+label.file{display:inline-flex;align-items:center;gap:6px;font:600 .9rem "Barlow",sans-serif;padding:5px 10px;border:2px solid var(--ink);border-radius:2px;cursor:pointer}
+label.file input{position:absolute;width:1px;height:1px;opacity:0}
+label.file:focus-within{outline:2px solid var(--signal);outline-offset:1px}
+dialog#lb{border:0;padding:0;background:transparent;max-width:96vw;max-height:92vh}
+dialog#lb::backdrop{background:rgba(0,0,0,.82)}
+dialog#lb img{display:block;max-width:96vw;max-height:84vh;object-fit:contain}
+dialog#lb .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;color:#fff}
+dialog#lb .bar button{background:#fff;color:#000;border-color:#fff}
+.pw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pw input{width:180px;padding:6px 9px}
+fieldset.q{border:0;padding:12px 0;margin:0;border-bottom:1px solid var(--line);max-width:560px}
+fieldset.q legend{font-weight:600;padding:0;float:left;width:100%}
+fieldset.q .hint{clear:both;margin:0 0 8px}
+.dots{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dots .end{font-size:.85rem;color:var(--muted)}
+.dots input{appearance:none;-webkit-appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--olive);background:transparent;margin:0;cursor:pointer;flex:none}
+.dots input.on{background:var(--olive)}
+.dots input:checked{box-shadow:0 0 0 3px var(--olive-soft)}
+.dots input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.their{font-size:.9rem;color:var(--muted);margin:0 0 6px}
+.their b{color:var(--ink);letter-spacing:2px;font-weight:400}
+.prof{background:var(--surface);border-left:6px solid var(--signal);padding:14px 16px;margin:14px 0}
+.prof h4{margin:0 0 4px;font-family:"Black Ops One",sans-serif;font-weight:400;font-size:1.3rem}
+.lv{font-variant-numeric:tabular-nums}
+.lives{color:var(--signal);letter-spacing:1px;font-size:.82rem;margin-left:8px;white-space:nowrap}
+.maps.danger{color:var(--signal);font-weight:600}
+ol.podium{margin:10px 0 0;padding-left:22px}
+a.dl{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:12px 22px;border-radius:2px;font-size:1.1rem}
+a.dl:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.guide{max-width:72ch;margin-top:18px}
+.guide ol,.guide ul{padding-left:22px}
+.guide li{margin-bottom:6px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:9px 11px;line-height:1.5}
+footer.site{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);font-size:.92rem}
+footer.site .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:2px;max-width:min(92vw,520px);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="sol-stand" viewBox="0 0 130 200">
+    <path d="M39 25 Q40 9 51 9 Q63 9 64 25 L67 27 L36 27Z"/><circle cx="51" cy="31" r="9"/>
+    <polygon points="39,40 63,40 67,60 65,98 37,98 35,60"/><rect x="25" y="43" width="14" height="38" rx="3"/>
+    <polygon points="38,96 52,96 50,150 47,188 35,188 38,150"/><polygon points="51,96 65,96 65,150 68,188 56,188 54,150"/>
+    <polygon points="31,186 49,186 49,192 30,192"/><polygon points="54,186 72,186 73,192 54,192"/>
+    <polygon points="59,44 67,46 76,70 69,74"/><polygon points="69,68 90,60 92,67 72,77"/>
+    <line x1="52" y1="92" x2="116" y2="48" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <rect x="78" y="66" width="7" height="15" rx="1" transform="rotate(-34 81 73)"/>
+  </symbol>
+  <symbol id="sol-kneel" viewBox="0 0 150 200">
+    <path d="M39 83 Q40 67 51 67 Q63 67 64 83 L67 85 L36 85Z"/><circle cx="51" cy="89" r="9"/>
+    <polygon points="38,98 62,98 64,138 38,138"/><rect x="26" y="100" width="13" height="32" rx="3"/>
+    <polygon points="38,134 58,134 50,170 14,178 12,168 40,160"/><polygon points="8,170 18,168 18,184 6,184"/>
+    <polygon points="48,132 64,130 90,140 92,186 80,186 78,150 52,150"/><polygon points="78,184 96,184 97,190 78,190"/>
+    <line x1="40" y1="100" x2="138" y2="94" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="56,100 96,96 97,103 58,108"/><rect x="82" y="98" width="7" height="15" rx="1"/>
+  </symbol>
+  <symbol id="sol-walk" viewBox="0 0 130 200">
+    <path d="M46 24 Q47 8 58 8 Q70 8 71 24 L74 26 L43 26Z"/><circle cx="58" cy="30" r="9"/>
+    <polygon points="46,39 69,39 73,60 69,98 45,98 41,62"/><rect x="31" y="42" width="15" height="40" rx="3"/>
+    <polygon points="56,94 69,96 86,140 95,186 83,188 73,144"/><polygon points="45,94 58,96 51,140 35,184 23,181 38,138"/>
+    <polygon points="83,184 101,184 102,190 83,190"/><polygon points="18,178 36,182 34,188 16,184"/>
+    <polygon points="45,42 53,44 46,78 39,76"/><polygon points="63,42 71,44 82,72 75,76"/>
+    <line x1="58" y1="58" x2="108" y2="104" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+</defs></svg>
+<svg class="bgsquad" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" fill="currentColor">
+  <path d="M0 262 Q200 244 420 256 T820 250 T1200 246 L1200 300 L0 300Z"/>
+  <use href="#sol-walk" x="40" y="140" width="80" height="123"/>
+  <use href="#sol-stand" x="170" y="128" width="88" height="134"/>
+  <use href="#sol-kneel" x="300" y="156" width="80" height="106"/>
+  <use href="#sol-walk" x="470" y="134" width="84" height="128"/>
+  <use href="#sol-walk" x="590" y="146" width="70" height="108"/>
+  <use href="#sol-stand" x="760" y="124" width="86" height="130"/>
+  <use href="#sol-kneel" x="900" y="150" width="84" height="102"/>
+  <use href="#sol-walk" x="1060" y="128" width="84" height="124"/>
+</svg>
+<header class="wrap hero">
+  <svg class="scene" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false" fill="currentColor">
+    <g opacity=".45">
+      <use href="#sol-walk" x="150" y="118" width="40" height="62"/>
+      <use href="#sol-walk" x="196" y="122" width="36" height="56"/>
+      <use href="#sol-stand" x="246" y="116" width="42" height="64"/>
+    </g>
+    <path d="M0 214 Q120 190 260 182 Q360 176 430 188 Q520 202 600 196 L600 220 L0 220Z"/>
+    <line x1="60" y1="198" x2="60" y2="174" stroke="currentColor" stroke-width="3"/><line x1="110" y1="192" x2="110" y2="170" stroke="currentColor" stroke-width="3"/>
+    <path d="M60 178 Q85 186 110 174 M60 186 Q85 194 110 182" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <use href="#sol-kneel" x="300" y="70" width="124" height="166"/>
+    <use href="#sol-stand" x="430" y="28" width="112" height="172"/>
+    <use href="#sol-walk" x="520" y="52" width="92" height="146"/>
+  </svg>
+  <div>
+    <h1 class="stencil" id="title">Torneo COD4</h1>
+    <p class="sub" id="sub">Cerca e distruggi. Iscriviti, dicci come giochi: le squadre le facciamo equilibrate.</p>
+  </div>
+  <div class="timer" aria-live="polite">
+    <div class="lbl" id="timerLbl">Caricamento…</div>
+    <div class="digits idle" id="timerDigits">--:--</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sezioni"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="view"><p class="muted">Caricamento…</p></main>
+<footer class="site"><div class="wrap" id="foot"></div></footer>
+<dialog id="lb" aria-label="Foto del risultato"><div class="bar"><span id="lbCap"></span><button type="button" class="small" data-act="lb-close">Chiudi</button></div><img id="lbImg" alt=""></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CONFIGURAZIONE PER PUBBLICARE FUORI DA CLAUDE (GitHub Pages, ecc.)
+   Segui la guida nel file LEGGIMI.md e incolla qui i dati di Firebase.
+   Su claude.ai questa parte viene ignorata.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDsStS0zdJnHNcFq0vHjeFpSE6gxwMkjuw",
+  authDomain: "torneo-cod4.firebaseapp.com",
+  projectId: "torneo-cod4",
+  storageBucket: "torneo-cod4.firebasestorage.app",
+  messagingSenderId: "736055152314",
+  appId: "1:736055152314:web:bf8a3cf918c1ca2f18fc83"
+};   // es. { apiKey:"...", authDomain:"...", projectId:"...", appId:"..." }
+const ADMIN_EMAIL = "admin@torneo.it";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
+
+/* ---------- costanti ---------- */
+const POOL = ["Backlot","Crash","Crossfire","District","Strike","Vacant","Ambush"];
+const EXP = [
+  {l:"Ci gioco poco o niente", s:2},
+  {l:"Ogni tanto, per divertimento", s:5},
+  {l:"Spesso, lo conosco bene", s:7.5},
+  {l:"Ho giocato in clan o in competitivo", s:10}
+];
+const ROLES = ["Rusher (entro per primo)","Cecchino","Supporto / obiettivo","Jolly, faccio tutto"];
+const NAMES = ["Alpha","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel","India","Juliet","Kilo","Lima"];
+const MAPS_PLAYED = {1:1, 3:2.5, 5:4};
+const VIEWS = [
+  {id:"iscrizione", t:"Iscrizione"},
+  {id:"come-funziona", t:"Come funziona"},
+  {id:"installazione", t:"Installa il gioco"},
+  {id:"iscritti", t:"Iscritti"},
+  {id:"squadre", t:"Squadre"},
+  {id:"tabellone", t:"Tabellone"},
+  {id:"regolamento", t:"Regolamento"},
+  {id:"organizzatore", t:"Organizzatore", owner:true}
+];
+
+const state = {fb:null, db:null, shots:{}, openProfile:null, user:null, isOwner:false, myId:null, canWrite:null,
+  players:[], meta:null, playersReady:false, metaReady:false, offline:false, noDb:false, readOnly:false};
+const drafts = {};
+
+/* ---------- utilità ---------- */
+const $ = s => document.querySelector(s);
+function esc(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
+function dv(form,name,fb){const d=drafts[form];return d && Object.prototype.hasOwnProperty.call(d,name) ? d[name] : fb;}
+function setDraft(form,name,val){(drafts[form] ||= {})[name]=val;}
+let toastT;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3800);}
+function fmtDur(min){min=Math.round(min/5)*5;const h=Math.floor(min/60),m=min%60;return h? `circa ${h} ${h===1?"ora":"ore"}${m?` e ${m} minuti`:""}` : `circa ${m} minuti`;}
+function toLocalInput(ms){if(!ms)return "";const d=new Date(ms);const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;}
+function fmtDate(ms){return new Date(ms).toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});}
+
+function defaultMeta(){return {title:"Torneo COD4", closeAt:null, closed:false, roundsToWin:6, teamSize:0,
+  phase:"iscrizioni", teams:[], rounds:[], matches:[], finished:false, ratings:{}, prizes:[60,30,10], install:{}};}
+function M(){return state.meta || defaultMeta();}
+
+/* ---------- livello ---------- */
+const QS = [
+  {k:"aim",    t:"Mira",                   h:"Quanto spesso vinci un 1 contro 1 a parità di posizione?"},
+  {k:"map",    t:"Conoscenza delle mappe", h:"Spot, scorciatoie, tempi per arrivare ai siti A e B."},
+  {k:"bomb",   t:"Gestione della bomba",   h:"Piazzare, difendere il piazzamento, disinnescare al momento giusto."},
+  {k:"clutch", t:"Sangue freddo",          h:"Quando resti l’ultimo vivo, porti a casa il round?"},
+  {k:"team",   t:"Gioco di squadra",       h:"Parli, copri i compagni, segui il piano del capitano."},
+  {k:"read",   t:"Lettura del gioco",      h:"Capisci dove sono gli avversari e cambi tattica di conseguenza."},
+  {k:"exp",    t:"Esperienza con COD4",    h:"1 = quasi mai giocato, 5 = anni di clan o competitivo."}
+];
+function qAvg(q){if(!q||typeof q!=="object")return null;const v=QS.map(x=>+q[x.k]).filter(n=>n>=1&&n<=5);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
+function to10(avg){return Math.round((1+(avg-1)/4*9)*10)/10;}
+function dotsText(n){n=+n||0;return "●".repeat(n)+"○".repeat(5-n);}
+function selfLevel(p){const a=qAvg(p.q);return a!=null?to10(a):autoSkill(p);}
+function adminLevel(p){const r=M().ratings?.[p.id];if(r==null||r==="")return null;if(typeof r!=="object")return isFinite(+r)?+r:null;const a=qAvg(r);return a==null?null:to10(a);}
+function dotsField(form,key,title,hint,val,their){
+  const v=+val||0, id=form+"-"+key;
+  return `<fieldset class="q"><legend id="${esc(id)}">${esc(title)}</legend><span class="hint">${esc(hint)}</span>
+    ${their!=null?`<p class="their">Il giocatore ha risposto <b aria-label="${+their||0} su 5">${dotsText(their)}</b></p>`:""}
+    <div class="dots" role="radiogroup" aria-labelledby="${esc(id)}"><span class="end">Scarso</span>
+    ${[1,2,3,4,5].map(n=>`<input type="radio" name="${esc(key)}" value="${n}" data-form="${esc(form)}" aria-label="${n} su 5"${n===v?" checked":""}${n<=v?' class="on"':""}>`).join("")}
+    <span class="end">Fortissimo</span></div></fieldset>`;
+}
+function readQ(form,base){const q={};for(const x of QS){const v=+dv(form,x.k,base?.[x.k]??0);if(v>=1&&v<=5)q[x.k]=v;}return q;}
+function autoSkill(p){
+  const self = clamp(+p.self||5,1,10);
+  const exp = (EXP[p.exp]||EXP[1]).s;
+  const kdv = parseFloat(p.kd);
+  const kd = isFinite(kdv) && kdv>0 ? clamp((kdv-0.4)/1.6*10,0,10) : self;
+  return Math.round((self*0.45 + kd*0.35 + exp*0.2)*10)/10;
+}
+function skill(p){const s=selfLevel(p),a=adminLevel(p);return a==null?s:Math.round((s+a)/2*10)/10;}
+
+/* ---------- squadre ---------- */
+function teamPlan(N, ov){
+  if(N<4) return null;
+  if(ov){const t=Math.floor(N/ov); if(t>=2) return {size:ov,teams:t,extra:N-t*ov};}
+  if(N<6) return {size:2,teams:2,extra:N-4};
+  const pref=[3,4,2,5];
+  for(const s of pref) if(N%s===0 && N/s>=3) return {size:s,teams:N/s,extra:0};
+  let best=null;
+  for(const s of pref){const t=Math.floor(N/s); if(t<3) continue; const r=N-t*s; if(r>=t) continue; if(!best||r<best.extra) best={size:s,teams:t,extra:r};}
+  return best;
+}
+function planText(p){
+  if(!p) return "servono almeno 4 iscritti";
+  let s=`${p.teams} squadre da ${p.size}`;
+  if(p.extra) s+= `, ${p.extra===1?"una":p.extra} con un giocatore in più`;
+  return s;
+}
+function makeTeams(list, plan){
+  const ps=list.map(p=>({id:p.id,nick:p.nick,sk:skill(p)}));
+  const T=plan.teams;
+  const sizes=Array.from({length:T},(_,i)=>plan.size+(i<plan.extra?1:0));
+  const strength=t=>t.reduce((a,p)=>a+p.sk,0)/Math.pow(t.length,0.4);
+  const cost=teams=>{const v=teams.map(strength);const m=v.reduce((a,b)=>a+b,0)/T;return v.reduce((a,x)=>a+(x-m)**2,0);};
+  let best=null,bestC=Infinity;
+  for(let r=0;r<160;r++){
+    const sh=shuffle(ps.slice());let k=0;const teams=sizes.map(s=>{const t=sh.slice(k,k+s);k+=s;return t;});
+    let c=cost(teams),improved=true;
+    while(improved){improved=false;
+      for(let a=0;a<T;a++)for(let b=a+1;b<T;b++)for(let i=0;i<teams[a].length;i++)for(let j=0;j<teams[b].length;j++){
+        const x=teams[a][i],y=teams[b][j]; if(x.sk===y.sk) continue;
+        teams[a][i]=y;teams[b][j]=x;const c2=cost(teams);
+        if(c2<c-1e-9){c=c2;improved=true;}else{teams[a][i]=x;teams[b][j]=y;}
+      }
+    }
+    if(c<bestC-1e-9||(Math.abs(c-bestC)<1e-9&&Math.random()<0.5)){bestC=c;best=teams.map(t=>t.slice());}
+  }
+  const names=shuffle(NAMES.slice(0,Math.max(T,4))).slice(0,T).sort((a,b)=>NAMES.indexOf(a)-NAMES.indexOf(b));
+  return best.map((t,i)=>{t.sort((a,b)=>b.sk-a.sk);return {id:"t"+(i+1),name:names[i],
+    players:t.map((p,j)=>({id:p.id,nick:p.nick,cap:j===0})),
+    avg:Math.round(t.reduce((a,p)=>a+p.sk,0)/t.length*10)/10};});
+}
+
+/* ---------- torneo: eliminazione a tre vite ---------- */
+const LIVES=3;
+function teamStats(m){
+  const st={};
+  (m.teams||[]).forEach(t=>st[t.id]={id:t.id,w:0,l:0,rf:0,ra:0,byes:0,out:null,met:{}});
+  (m.rounds||[]).forEach(r=>(r.byes||[]).forEach(id=>{if(st[id])st[id].byes++;}));
+  (m.matches||[]).forEach(x=>{
+    const A=st[x.a],B=st[x.b]; if(!A||!B) return;
+    A.met[x.b]=(A.met[x.b]||0)+1; B.met[x.a]=(B.met[x.a]||0)+1;
+    if(!x.done) return;
+    const aw=x.sa>x.sb, W=aw?A:B, L=aw?B:A;
+    W.w++; L.l++;
+    if(x.bo===1){A.rf+=x.sa;A.ra+=x.sb;B.rf+=x.sb;B.ra+=x.sa;}
+    if(L.l>=LIVES&&L.out==null) L.out=x.round;
+  });
+  return st;
+}
+function aliveIds(m,st){return (m.teams||[]).map(t=>t.id).filter(id=>st[id]&&st[id].l<LIVES);}
+function bestPairs(pool){
+  // accoppiamento a costo minimo: stesse sconfitte e niente rivincite, se possibile
+  const cost=(x,y)=>Math.abs(x.l-y.l)*10+(x.met[y.id]||0)*3;
+  let best=null,bestC=Infinity;
+  const rec=(rest,acc,c)=>{
+    if(c>=bestC) return;
+    if(!rest.length){best=acc.slice();bestC=c;return;}
+    const [x,...others]=rest;
+    others.forEach((y,i)=>{acc.push([x,y]);rec(others.filter((_,j)=>j!==i),acc,c+cost(x,y));acc.pop();});
+  };
+  rec(pool,[],0);
+  return best||[];
+}
+function nextMaps(m,bo){
+  const order=(m.mapOrder&&m.mapOrder.length)?m.mapOrder:POOL;const out=[];
+  for(let i=0;i<bo;i++){out.push(order[(m.mapIdx||0)%order.length]);m.mapIdx=(m.mapIdx||0)+1;}
+  return out;
+}
+function pairRound(m){
+  const st=teamStats(m), alive=aliveIds(m,st);
+  if(alive.length<=1){m.finished=true;return false;}
+  const n=(m.rounds||[]).length+1, T=m.teams.length;
+  let pool=shuffle(alive.map(id=>st[id]));
+  const byes=[];
+  if(pool.length%2){pool.sort((a,b)=>a.byes-b.byes||a.l-b.l);byes.push(pool.shift().id);}
+  pool.sort((a,b)=>a.l-b.l);
+  const pairs=bestPairs(pool);
+  const bo=(alive.length<=3||(T>=6&&alive.length<=4))?3:1;
+  m.rounds.push({n,byes,alive:alive.length});
+  pairs.forEach(([x,y],i)=>m.matches.push({id:`R${n}M${i+1}`,round:n,a:x.id,b:y.id,la:x.l,lb:y.l,bo,
+    maps:nextMaps(m,bo),done:false,sa:null,sb:null,final:alive.length===2}));
+  return true;
+}
+function startTournament(m){m.rounds=[];m.matches=[];m.finished=false;m.mapOrder=shuffle(POOL.slice());m.mapIdx=0;pairRound(m);}
+function advance(m){
+  const last=m.rounds.length; if(!last) return;
+  if(m.matches.filter(x=>x.round===last).every(x=>x.done)){
+    if(aliveIds(m,teamStats(m)).length<=1) m.finished=true; else pairRound(m);
+  }
+}
+function laterResults(m,round){return m.matches.some(x=>x.round>round&&x.done);}
+function truncateAfter(m,round){m.matches=m.matches.filter(x=>x.round<=round);m.rounds=m.rounds.filter(r=>r.n<=round);m.finished=false;}
+
+const estCache={};
+function simulate(T){
+  const m={teams:Array.from({length:T},(_,i)=>({id:"x"+i})),rounds:[],matches:[]};
+  startTournament(m);let g=0;
+  while(!m.finished&&g++<500){
+    const x=m.matches.find(z=>!z.done); if(!x){advance(m);continue;}
+    const need=x.bo===1?6:Math.ceil(x.bo/2), lose=Math.floor(Math.random()*need);
+    if(Math.random()<.5){x.sa=need;x.sb=lose;}else{x.sa=lose;x.sb=need;}
+    x.done=true;advance(m);
+  }
+  return m;
+}
+function estimate(T){
+  if(T<2) return null;
+  if(!estCache[T]){let c=0,maps=0;const runs=40;
+    for(let i=0;i<runs;i++){const m=simulate(T);c+=m.matches.length;maps+=m.matches.reduce((a,x)=>a+MAPS_PLAYED[x.bo],0);}
+    estCache[T]={count:c/runs,maps:maps/runs};}
+  const e=estCache[T], perMap=(+M().roundsToWin||6)*2.7;
+  return {count:Math.round(e.count),min:e.maps*perMap+e.count*5};
+}
+function formatText(T){
+  if(T<2) return "Servono almeno 4 iscritti per fare un torneo.";
+  if(T===2) return "Con due sole squadre si gioca una sfida a oltranza: ogni sconfitta costa una vita, alla terza si perde il torneo.";
+  return "Eliminazione a tre vite: ogni squadra parte con 3 vite e ne perde una a ogni sconfitta. Si esce solo alla terza. A ogni turno si affrontano squadre con lo stesso numero di sconfitte, evitando le rivincite finché si può. Quando restano poche squadre si gioca al meglio delle 3 mappe. Vince l’ultima squadra rimasta in piedi.";
+}
+
+/* classifica */
+function teamById(id){return M().teams.find(t=>t.id===id);}
+function teamName(id){return teamById(id)?.name || "?";}
+function ranking(){
+  const st=teamStats(M()), out=x=>x.out==null?Infinity:x.out;
+  return Object.values(st).sort((a,b)=>{const oa=out(a),ob=out(b);if(oa!==ob)return ob>oa?1:-1;
+    return a.l-b.l||b.w-a.w||(b.rf-b.ra)-(a.rf-a.ra)||teamName(a.id).localeCompare(teamName(b.id));});
+}
+function result(x){if(!x||!x.done)return null;return x.sa>x.sb?{win:x.a,lose:x.b}:{win:x.b,lose:x.a};}
+function nextMatch(){const x=M().matches.find(z=>!z.done);return x?{m:x,a:x.a,b:x.b}:null;}
+function podium(){const m=M();if(m.phase!=="torneo"||!m.finished)return null;return ranking().slice(0,3).map(r=>r.id);}
+
+/* montepremi */
+function prizes(){const p=M().prizes;return Array.isArray(p)&&p.length===3?p.map(n=>+n||0):[60,30,10];}
+function prizeTotal(){return prizes().reduce((a,b)=>a+b,0);}
+/* posti premiati: 3 sopra i 10 giocatori, 2 con 3 o più squadre, altrimenti solo il vincitore.
+   I soldi dei posti non premiati vanno al primo. */
+function prizeContext(){
+  const m=M();
+  if(m.teams.length) return {players:m.teams.reduce((a,t)=>a+t.players.length,0),teams:m.teams.length};
+  const plan=teamPlan(state.players.length,+m.teamSize||0);
+  return {players:state.players.length,teams:plan?plan.teams:0};
+}
+function paidPlaces(){const c=prizeContext();return c.teams<=2?1:(c.players>10?3:2);}
+function effPrizes(){const pz=prizes(),k=paidPlaces(),out=pz.slice();for(let i=k;i<3;i++){out[0]+=pz[i];out[i]=0;}return out;}
+function prizeRuleText(){return "Premiati: primi tre posti sopra i 10 giocatori, primi due da 3 squadre in su, solo la vincitrice con 2 squadre. I soldi dei posti non premiati vanno alla prima.";}
+function fmtEur(n){return n.toLocaleString("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+function perHead(amount,size){return size?Math.floor(amount/size*2)/2:amount;}
+
+/* ---------- stato iscrizioni ---------- */
+function regOpen(){const m=M();if(m.phase!=="iscrizioni"||m.closed)return false;if(m.closeAt&&Date.now()>=m.closeAt)return false;return true;}
+function myPlayer(){return state.players.find(p=>p.id===state.myId);}
+
+/* ---------- scritture ---------- */
+let chain=Promise.resolve();
+function errText(e){
+  if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")) return "Non hai il permesso di salvare da qui. Chiedi all’organizzatore di aggiungerti.";
+  if(e&&e.code==="quota_exceeded") return "Spazio dati esaurito: l’organizzatore deve eliminare qualche iscrizione.";
+  return "Salvataggio non riuscito, riprova tra poco.";
+}
+function saveMeta(fn,okMsg){
+  chain=chain.then(async()=>{
+    const cur=structuredClone(state.meta||defaultMeta());
+    const next=fn(cur); if(!next) return;
+    try{await state.db.doc("meta/tournament").set(next); if(okMsg) toast(okMsg);}catch(e){toast(errText(e));}
+  });
+  return chain;
+}
+
+/* ---------- render ---------- */
+function currentView(){const h=(location.hash||"").slice(1);const v=VIEWS.find(x=>x.id===h&&(!x.owner||state.isOwner));return v?v.id:"iscrizione";}
+function renderNav(){
+  const cur=currentView(), m=M();
+  const counts={iscritti:state.players.length, squadre:m.teams.length||""};
+  $("#nav").innerHTML=VIEWS.filter(v=>!v.owner||state.isOwner).map(v=>
+    `<a href="#${v.id}"${v.id===cur?' aria-current="page"':""}>${esc(v.t)}${counts[v.id]?`<span class="n">${counts[v.id]}</span>`:""}</a>`).join("");
+}
+let pendingRender=false;
+function render(force){
+  const ae=document.activeElement;
+  if(!force && ae && $("#view").contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){pendingRender=true;renderNav();renderHero();return;}
+  pendingRender=false;
+  renderHero(); renderNav();
+  const v=currentView();
+  const fn={"come-funziona":vHow,installazione:vInstall,iscrizione:vReg,iscritti:vList,squadre:vTeams,tabellone:vBracket,regolamento:vRules,organizzatore:vAdmin}[v];
+  $("#view").innerHTML=fn();
+  renderFoot();
+  syncRanges();
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender&&!$("#view").contains(document.activeElement))render();},0));
+
+function renderHero(){
+  const m=M();
+  $("#title").textContent=m.title||"Torneo COD4";
+  const tot=prizeTotal();
+  $("#sub").textContent=`Cerca e distruggi${tot?`, montepremi di ${fmtEur(tot)}`:""}. Iscriviti e dicci come giochi: le squadre le facciamo equilibrate.`;
+  const lbl=$("#timerLbl"),d=$("#timerDigits");
+  if(!state.metaReady&&!state.noDb){lbl.textContent=state.offline?"Dati non raggiungibili per ora":"Caricamento…";d.textContent="--:--";d.className="digits idle";return;}
+  const pod=m.phase==="torneo"?podium():null;
+  if(pod){lbl.textContent="Campioni";d.textContent=teamName(pod[0]);d.className="digits";return;}
+  if(m.phase==="torneo"){const n=nextMatch();lbl.textContent="Torneo in corso";d.textContent=n?`${teamName(n.a)} v ${teamName(n.b)}`:"In attesa";d.className="digits idle";return;}
+  if(m.phase==="squadre"){lbl.textContent="Iscrizioni chiuse";d.textContent=`${m.teams.length} squadre`;d.className="digits idle";return;}
+  if(!regOpen()){lbl.textContent="Iscrizioni chiuse";d.textContent="00:00:00";d.className="digits";return;}
+  if(m.closeAt){
+    const ms=m.closeAt-Date.now();const s=Math.max(0,Math.floor(ms/1000));
+    const dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60,p=n=>String(n).padStart(2,"0");
+    lbl.textContent="Le iscrizioni chiudono tra";
+    d.textContent=(dd?`${dd}g `:"")+`${p(hh)}:${p(mm)}:${p(ss)}`;d.className="digits";
+  } else {lbl.textContent="Iscrizioni aperte";d.textContent=`${state.players.length} iscritti`;d.className="digits idle";}
+}
+let wasOpen=null;
+setInterval(()=>{renderHero();const o=regOpen();if(wasOpen!==null&&o!==wasOpen)render();wasOpen=o;},1000);
+
+function syncRanges(){document.querySelectorAll("input[type=range]").forEach(r=>{const o=r.parentElement.querySelector("output");if(o)o.textContent=r.value;});}
+
+function statusNotice(){
+  if(state.noDb) return `<div class="notice">La pagina non è ancora collegata al database, quindi le iscrizioni non si salvano. L’organizzatore deve completare la configurazione descritta in LEGGIMI.md.</div>`;
+  if(state.offline&&!state.metaReady) return `<div class="notice">I dati non sono ancora raggiungibili. Controlla la connessione: la pagina si aggiorna da sola.</div>`;
+  return "";
+}
+
+/* -- iscrizione -- */
+function vReg(){
+  const me=myPlayer(), open=regOpen(), m=M();
+  let h=`<h2>Iscrizione</h2>`+statusNotice()+flowStrip();
+  if(!open){
+    h+=`<p class="lead">Le iscrizioni sono chiuse.</p>`;
+    if(me) h+=`<p>Sei dentro come <strong>${esc(me.nick)}</strong>. Trovi la tua squadra nella sezione Squadre.</p>`;
+    else h+=`<p class="muted">Se volevi partecipare, scrivi all’organizzatore: può ancora aggiungerti a mano finché le squadre non sono fatte.</p>`;
+    return h;
+  }
+  if(m.closeAt) h+=`<p class="muted">Chiusura: ${esc(fmtDate(m.closeAt))}.</p>`;
+  if(state.readOnly||state.canWrite===false) h+=`<div class="notice">Da questo link puoi solo guardare. Per iscriverti chiedi all’organizzatore di invitarti con la tua email, oppure di aggiungerti lui.</div>`;
+  if(me) h+=`<div class="notice ok">Sei iscritto come <strong>${esc(me.nick)}</strong>. Puoi modificare i dati qui sotto finché le iscrizioni sono aperte.</div>`;
+  else h+=`<p class="lead">Un minuto: nickname e sette domande con i pallini da 1 a 5. Rispondi sinceramente: l’organizzatore aggiunge il suo giudizio, e più i dati sono onesti più le squadre saranno equilibrate.</p>`;
+  const f="reg";
+  const nick=dv(f,"nick",me?.nick||""), role=dv(f,"role",me?.role||ROLES[3]), mic=dv(f,"mic",me?.mic??true), note=dv(f,"note",me?.note||"");
+  h+=`<form data-form="reg" onsubmit="return false">
+  <div class="row"><label class="l" for="nick">Nickname in gioco</label>
+    <input type="text" id="nick" name="nick" maxlength="24" autocomplete="off" value="${esc(nick)}" required></div>
+  <h3>Il tuo profilo da giocatore</h3><p class="muted">Da 1 pallino (scarso) a 5 (fortissimo).</p>
+  ${QS.map(x=>dotsField("reg",x.k,x.t,x.h,dv("reg",x.k,me?.q?.[x.k]??0),null)).join("")}
+  <div class="row" style="margin-top:18px"><label class="l" for="role">Ruolo preferito</label>
+    <select id="role" name="role">${ROLES.map(r=>`<option${r===role?" selected":""}>${esc(r)}</option>`).join("")}</select></div>
+  <div class="row"><label class="check"><input type="checkbox" name="mic"${mic?" checked":""}> Ho il microfono e parlo in squadra</label></div>
+  <div class="row"><label class="l" for="note">Note per l’organizzatore</label>
+    <input type="text" id="note" name="note" maxlength="140" value="${esc(note)}" placeholder="es. arrivo dopo le 21, voglio stare con Marco"></div>
+  <div class="btns">
+    <button type="button" data-act="reg-save"${state.db?"":" disabled"}>${me?"Aggiorna iscrizione":"Iscriviti"}</button>
+    ${me?`<button type="button" class="warn" data-act="reg-del" data-confirm>Ritira iscrizione</button>`:""}
+  </div></form>`;
+  return h;
+}
+async function regSave(){
+  const me=myPlayer(),f="reg";
+  const nick=String(dv(f,"nick",me?.nick||"")).trim().slice(0,24);
+  if(!nick){toast("Scrivi il tuo nickname.");$("#nick")?.focus();return;}
+  const dup=state.players.find(p=>p.id!==state.myId&&p.nick.toLowerCase()===nick.toLowerCase());
+  if(dup){toast(`Il nickname “${nick}” è già iscritto. Se sei tu da un altro dispositivo, chiedi all’organizzatore.`);return;}
+  const q=readQ(f,me?.q);
+  const miss=QS.filter(x=>!q[x.k]);
+  if(miss.length){toast(`Rispondi anche a: ${miss.map(x=>x.t).join(", ")}.`);return;}
+  const data={nick,q,role:dv(f,"role",me?.role||ROLES[3]),mic:!!dv(f,"mic",me?.mic??true),
+    note:String(dv(f,"note",me?.note||"")).slice(0,140),createdAt:me?.createdAt||Date.now(),manual:false};
+  try{await state.db.doc("players/"+state.myId).set(data);delete drafts.reg;toast(me?"Iscrizione aggiornata.":"Sei iscritto. Ci vediamo in partita.");render(true);}
+  catch(e){toast(errText(e));if(e?.code==="invalid_argument"||e?.code==="permission-denied"){state.readOnly=true;render(true);}}
+}
+
+/* -- iscritti -- */
+function vList(){
+  const m=M(), N=state.players.length, plan=teamPlan(N,+m.teamSize||0), est=plan?estimate(plan.teams):null;
+  let h=`<h2>Iscritti</h2>`+statusNotice();
+  h+=`<div class="count"><div><div class="big">${N}</div><div class="muted">giocatori</div></div>
+    <div><div class="lead"><strong>${esc(planText(plan))}</strong></div>
+    <div class="muted">${est?`${est.count} partite, ${fmtDur(est.min)} di gioco`:"Più siamo, più il torneo si allunga."}</div></div></div>`;
+  if(!N) return h+`<p>Ancora nessun iscritto. Vai su Iscrizione e apri le danze.</p>`;
+  const list=state.players.slice().sort((a,b)=>a.createdAt-b.createdAt);
+  h+=`<div class="scroll"><table><thead><tr><th class="num">#</th><th>Nickname</th><th>Ruolo</th><th>Mic</th>${state.isOwner?`<th class="num">Livello</th><th>Note</th>`:""}</tr></thead><tbody>`;
+  list.forEach((p,i)=>{
+    h+=`<tr${p.id===state.myId?' class="me"':""}><td class="num">${i+1}</td><td>${esc(p.nick)}${p.manual?' <span class="muted">(aggiunto)</span>':""}</td><td>${esc(p.role||"")}</td><td>${p.mic?"Sì":"No"}</td>`;
+    if(state.isOwner) h+=`<td class="num">${skill(p).toFixed(1)}</td><td class="muted">${esc(p.note||"")}</td>`;
+    h+=`</tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  if(!state.isOwner) h+=`<p class="muted" style="margin-top:14px">Il livello di ciascuno lo vede solo l’organizzatore: serve per fare le squadre, non per le classifiche.</p>`;
+  return h;
+}
+
+/* -- squadre -- */
+function vTeams(){
+  const m=M();
+  let h=`<h2>Squadre</h2>`+statusNotice();
+  if(!m.teams.length){
+    const plan=teamPlan(state.players.length,+m.teamSize||0);
+    return h+`<p class="lead">Le squadre si formano alla chiusura delle iscrizioni.</p><p>Con gli iscritti di adesso verrebbero ${esc(planText(plan))}. Ogni squadra avrà più o meno lo stesso livello medio: forti e meno forti vengono mescolati.</p>`;
+  }
+  const mine=m.teams.find(t=>t.players.some(p=>p.id===state.myId));
+  if(mine) h+=`<div class="notice ok">Giochi con la squadra <strong>${esc(mine.name)}</strong>.</div>`;
+  h+=`<div class="teams">`+m.teams.map(t=>`<div class="team"><h4>${esc(t.name)}</h4><div class="avg">Livello medio ${t.avg.toFixed(1)}</div>
+    <ul>${t.players.map(p=>`<li>${esc(p.nick)}${p.cap?'<span class="cap">capitano</span>':""}</li>`).join("")}</ul></div>`).join("")+`</div>`;
+  const avgs=m.teams.map(t=>t.avg);
+  h+=`<p class="balance muted">Differenza tra la squadra più forte e la più debole: ${(Math.max(...avgs)-Math.min(...avgs)).toFixed(1)} punti su 10. Il capitano è il giocatore con il livello più alto: sceglie il lato e parla con l’avversario.</p>`;
+  return h;
+}
+
+/* -- tabellone -- */
+function livesDots(l){const left=clamp(LIVES-l,0,LIVES);return `<span class="lives" aria-label="${left} ${left===1?"vita":"vite"} su ${LIVES}">${"■".repeat(left)}${"□".repeat(LIVES-left)}</span>`;}
+function tierLabel(x){
+  if(x.final) return "Finale";
+  if(x.la===x.lb) return ["Imbattute","Una sconfitta a testa","Ultima vita per entrambe"][x.la]||"";
+  return `${x.la} contro ${x.lb} sconfitte`;
+}
+function matchCard(x,live){
+  const r=result(x), a=x.a, b=x.b;
+  const side=(id,l,sc)=>`<div class="side${r&&r.win===id?" w":""}"><span>${esc(teamName(id))}${livesDots(l)}</span><span class="sc">${x.done&&sc!=null?sc:""}</span></div>`;
+  const bo=x.bo===1?"BO1":`Al meglio di ${x.bo}`;
+  let h=`<div class="match${live?" live":""}"><div class="head"><span>Turno ${x.round}, ${esc(tierLabel(x))}</span><span>${bo}</span></div>`;
+  h+=side(a,x.la,x.sa)+side(b,x.lb,x.sb);
+  const risk=[[a,x.la],[b,x.lb]].filter(([,l])=>l>=LIVES-1).map(([id])=>teamName(id));
+  if(risk.length&&!x.done) h+=`<div class="maps danger">${risk.length===2?"Chi perde è eliminato.":`Se perde, ${esc(risk[0])} è eliminata.`}</div>`;
+  h+=`<div class="maps">${x.bo===1?"Mappa":"Mappe"}: ${esc(x.maps.join(", "))}${x.bo>1?" (l’ultima solo se serve)":""}</div>`;
+  const shot=shotSrc(x.id);
+  if(shot) h+=`<button type="button" class="shot" data-act="view-shot" data-id="${esc(x.id)}" aria-label="Apri la foto del risultato"><img src="${esc(shot)}" alt="Foto del risultato del turno ${x.round}" loading="lazy"></button>`;
+  else if(x.done) h+=`<div class="noshot">Foto del risultato non ancora caricata</div>`;
+  if(state.isOwner){
+    const ka=x.id+"a",kb=x.id+"b";
+    h+=`<div class="edit"><input type="number" min="0" max="30" aria-label="Punteggio ${esc(teamName(a))}" data-form="score" name="${ka}" value="${esc(dv("score",ka,x.sa??""))}">
+      <span>–</span><input type="number" min="0" max="30" aria-label="Punteggio ${esc(teamName(b))}" data-form="score" name="${kb}" value="${esc(dv("score",kb,x.sb??""))}">
+      <button class="small" data-act="score" data-id="${esc(x.id)}">${x.done?"Correggi":"Salva risultato"}</button>
+      ${x.done?`<button class="small ghost" data-act="unscore" data-id="${esc(x.id)}">Annulla</button>`:""}
+      <label class="file">${shot?"Cambia foto":"Carica foto"}<input type="file" accept="image/*" data-shot="${esc(x.id)}"></label>
+      ${shot?`<button class="small ghost" data-act="del-shot" data-id="${esc(x.id)}" data-confirm>Rimuovi foto</button>`:""}</div>`;
+  }
+  return h+`</div>`;
+}
+function podiumBlock(pod){
+  const pz=effPrizes();
+  let h=`<div class="champ"><div class="muted">Vince il torneo</div><div class="name">${esc(teamName(pod[0]))}</div>
+    <div>${esc(teamById(pod[0])?.players.map(p=>p.nick).join(", ")||"")}</div><ol class="podium">`;
+  pod.forEach((id,i)=>{const t=teamById(id),n=t?.players.length||1;
+    h+=`<li><strong>${esc(teamName(id))}</strong>${pz[i]?`: ${fmtEur(pz[i])}, ${fmtEur(perHead(pz[i],n))} a testa`:""}</li>`;});
+  return h+`</ol></div>`;
+}
+function vBracket(){
+  const m=M();
+  let h=`<h2>Tabellone</h2>`+statusNotice();
+  if(m.phase!=="torneo"||!m.matches.length){
+    const plan=teamPlan(state.players.length,+m.teamSize||0);
+    return h+`<p class="lead">Il tabellone appare quando l’organizzatore avvia il torneo.</p><p>${esc(formatText(plan?plan.teams:0))}</p>`;
+  }
+  const pod=podium(), nx=nextMatch();
+  if(pod) h+=podiumBlock(pod);
+  else if(nx) h+=`<div class="next"><span>Si gioca ora</span><span class="vs">${esc(teamName(nx.a))} contro ${esc(teamName(nx.b))}</span><span class="meta">Turno ${nx.m.round}, ${esc(nx.m.maps[0])}${nx.m.bo>1?" e seguenti":""}</span></div>`;
+
+  const st=teamStats(m);
+  h+=`<h3>Classifica</h3><div class="scroll"><table><thead><tr><th class="num">#</th><th>Squadra</th><th>Vite</th><th class="num">V</th><th class="num">S</th><th class="num">Round</th><th>Stato</th></tr></thead><tbody>`+
+    ranking().map((r,i)=>`<tr${r.out!=null?' class="muted"':""}><td class="num">${i+1}</td><td>${esc(teamName(r.id))}</td><td>${livesDots(r.l)}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.rf}-${r.ra}</td><td>${r.out!=null?`Fuori al turno ${r.out}`:(m.finished?"Campione":"In gioco")}</td></tr>`).join("")+
+    `</tbody></table></div><p class="hint">Round: round vinti e persi nelle partite secche. A parità di turno di eliminazione contano meno sconfitte, più vittorie, poi la differenza round.</p>`;
+
+  for(let k=m.rounds.length-1;k>=0;k--){
+    const r=m.rounds[k];
+    h+=`<h3>Turno ${r.n}${k===m.rounds.length-1&&!m.finished?" (in corso)":""}</h3>`;
+    if(r.byes&&r.byes.length) h+=`<p class="muted">Riposa: ${esc(r.byes.map(teamName).join(", "))}. Nessuna vita persa.</p>`;
+    h+=`<div class="rounds">${m.matches.filter(x=>x.round===r.n).map(x=>matchCard(x,nx&&nx.m.id===x.id)).join("")}</div>`;
+  }
+  if(state.isOwner) h+=`<p class="muted" style="margin-top:18px">BO1: inserisci i round vinti (es. ${M().roundsToWin}-4). Al meglio di 3: inserisci le mappe vinte (es. 2-1). Il turno successivo si crea da solo quando tutte le partite del turno hanno un risultato. Carica sempre la foto del tabellone di fine partita.</p>`;
+  else h+=`<p class="muted" style="margin-top:18px">A fine partita il capitano manda all’organizzatore la foto del tabellone punteggi: la trovi sotto ogni partita.</p>`;
+  return h;
+}
+function saveScore(id){
+  const x=M().matches.find(z=>z.id===id); if(!x) return;
+  const a=parseInt(dv("score",id+"a",x.sa??""),10), b=parseInt(dv("score",id+"b",x.sb??""),10);
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0){toast("Inserisci due numeri interi.");return;}
+  if(a===b){toast("In Cerca e distruggi non esiste il pareggio: controlla il punteggio.");return;}
+  if(x.bo>1){const need=Math.ceil(x.bo/2);if(Math.max(a,b)!==need||Math.min(a,b)>=need){toast(`Al meglio di ${x.bo} vince chi arriva a ${need} mappe.`);return;}}
+  if(x.done&&(x.sa>x.sb)!==(a>b)&&laterResults(M(),x.round)){toast("Cambia il vincitore: prima annulla i risultati dei turni successivi.");return;}
+  delete drafts.score?.[id+"a"];delete drafts.score?.[id+"b"];
+  saveMeta(m=>{const z=m.matches.find(q=>q.id===id);if(!z)return null;
+    if(z.done&&(z.sa>z.sb)!==(a>b)){if(laterResults(m,z.round))return null;truncateAfter(m,z.round);}
+    z.sa=a;z.sb=b;z.done=true;advance(m);return m;},"Risultato salvato.");
+}
+function unscore(id){
+  const x=M().matches.find(z=>z.id===id); if(!x) return;
+  if(laterResults(M(),x.round)){toast("Prima annulla i risultati dei turni successivi.");return;}
+  delete drafts.score?.[id+"a"];delete drafts.score?.[id+"b"];
+  saveMeta(m=>{const z=m.matches.find(q=>q.id===id);if(!z||laterResults(m,z.round))return null;
+    truncateAfter(m,z.round);z.sa=null;z.sb=null;z.done=false;return m;},"Risultato annullato.");
+}
+
+/* -- regolamento -- */
+function prizeTable(){
+  const pz=effPrizes(), k=paidPlaces(), T=M().teams, size=T.length?Math.round(T.reduce((a,t)=>a+t.players.length,0)/T.length):0;
+  return `<div class="scroll"><table style="max-width:520px"><thead><tr><th>Posizione</th><th class="num">Premio squadra</th><th class="num">A testa</th></tr></thead><tbody>`+
+    pz.slice(0,k).map((v,i)=>`<tr><td>${i+1}ª classificata</td><td class="num">${fmtEur(v)}</td><td class="num">${size?fmtEur(perHead(v,size)):"diviso in squadra"}</td></tr>`).join("")+
+    `</tbody></table></div>`;
+}
+function vRules(){
+  const m=M();
+  const T=m.teams.length||(teamPlan(state.players.length,+m.teamSize||0)?.teams||0);
+  const est=estimate(T);
+  let h=`<h2>Regolamento</h2>`;
+  h+=`<p class="lead">${esc(formatText(T))}</p>`;
+  if(est) h+=`<p>Con ${T} squadre sono circa ${est.count} partite: ${esc(fmtDur(est.min))} giocando su un server, una partita alla volta, cambi compresi. Si può fermare a fine turno e riprendere un’altra sera: il tabellone resta salvato.</p>`;
+  h+=`<h3>Montepremi: ${fmtEur(prizeTotal())}</h3>${prizeTable()}<p class="hint">${prizeRuleText()} Il premio di squadra si divide in parti uguali tra i suoi giocatori, arrotondato ai 50 centesimi.</p>`;
+  h+=`<h3>Come si gioca</h3><dl class="rules">
+    <dt>Modalità</dt><dd>Cerca e distruggi, nessun respawn nel round.</dd>
+    <dt>Tre vite</dt><dd>Ogni sconfitta costa una vita. Alla terza sconfitta la squadra è eliminata.</dd>
+    <dt>Accoppiamenti</dt><dd>A ogni turno si affrontano squadre con lo stesso numero di sconfitte. Si evitano le rivincite finché è possibile.</dd>
+    <dt>Riposo</dt><dd>Se le squadre in gioco sono dispari, una riposa a turno senza perdere vite. Riposa chi ha riposato meno volte.</dd>
+    <dt>Partita secca (BO1)</dt><dd>Vince la squadra che arriva per prima a ${esc(m.roundsToWin)} round. Si cambia lato a metà.</dd>
+    <dt>Al meglio di 3</dt><dd>Quando restano in gioco 3 squadre o meno (4 o meno se si parte da 6 squadre o più). Si giocano le mappe nell’ordine indicato, la terza solo in caso di 1-1.</dd>
+    <dt>Mappe</dt><dd>${esc(POOL.join(", "))}. Ogni partita ha già le sue mappe, a rotazione.</dd>
+    <dt>Classifica finale</dt><dd>Conta il turno in cui si viene eliminati: più tardi, meglio. A parità contano meno sconfitte, più vittorie, poi la differenza round.</dd>
+    <dt>Capitano</dt><dd>Il giocatore con il livello più alto: sceglie il lato e manda all’organizzatore la foto del risultato.</dd>
+  </dl>
+  <h3>Correttezza</h3><ol class="steps">
+    <li>Niente glitch, punti fuori mappa o bug delle mappe.</li>
+    <li>Ogni squadra ha una pausa tecnica a partita, massimo 5 minuti.</li>
+    <li>Se un giocatore si disconnette entro i primi 10 secondi del round, il round si rigioca. Dopo, si continua.</li>
+    <li>Chi non si presenta entro 10 minuti dall’orario perde la partita a tavolino.</li>
+    <li>In caso di dubbi decide l’organizzatore.</li>
+  </ol>`;
+  return h;
+}
+
+/* -- installazione -- */
+function linkify(t){return esc(t).replace(/https:\/\/(?:[^\s&]|&amp;)+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);}
+function renderGuide(text){
+  const lines=String(text).replace(/\r/g,"").split("\n");let h="",list=null,para=[];
+  const flushP=()=>{if(para.length){h+=`<p>${para.map(linkify).join("<br>")}</p>`;para=[];}};
+  const flushL=()=>{if(list){h+=`</${list}>`;list=null;}};
+  for(const raw of lines){
+    const l=raw.trim();
+    if(!l){flushP();flushL();continue;}
+    let mm;
+    if((mm=l.match(/^#+\s+(.*)$/))){flushP();flushL();h+=`<h3>${linkify(mm[1])}</h3>`;continue;}
+    if((mm=l.match(/^[-*•]\s+(.*)$/))){flushP();if(list!=="ul"){flushL();h+="<ul>";list="ul";}h+=`<li>${linkify(mm[1])}</li>`;continue;}
+    if((mm=l.match(/^\d+[.)]\s+(.*)$/))){flushP();if(list!=="ol"){flushL();h+="<ol>";list="ol";}h+=`<li>${linkify(mm[1])}</li>`;continue;}
+    flushL();para.push(l);
+  }
+  flushP();flushL();return h;
+}
+function vInstall(){
+  const inst=M().install||{};
+  let h=`<h2>Installa il gioco</h2>`+statusNotice();
+  const ok=typeof inst.url==="string"&&/^https:\/\//i.test(inst.url);
+  if(ok) h+=`<p><a class="dl" href="${esc(inst.url)}" target="_blank" rel="noopener noreferrer">${esc(inst.label||"Scarica il gioco")}</a></p>`;
+  else h+=`<p class="lead">Il link per scaricare il gioco non è ancora pronto. Torna a controllare più avanti.</p>`;
+  h+= inst.guide ? `<div class="guide">${renderGuide(inst.guide)}</div>` : `<p class="muted">Qui comparirà la guida passo passo per installare e configurare il gioco.</p>`;
+  if(state.isOwner){
+    h+=`<div class="admin"><section><h3>Modifica questa pagina</h3><form data-form="inst" onsubmit="return false">
+      <div class="row"><label class="l" for="iUrl">Link per scaricare il gioco</label><input type="text" id="iUrl" name="url" inputmode="url" placeholder="https://…" value="${esc(dv("inst","url",inst.url||""))}"><span class="hint">Deve iniziare con https://</span></div>
+      <div class="row"><label class="l" for="iLabel">Testo del pulsante</label><input type="text" id="iLabel" name="label" maxlength="60" placeholder="Scarica il gioco" value="${esc(dv("inst","label",inst.label||""))}"></div>
+      <div class="row" style="max-width:720px"><label class="l" for="iGuide">Guida all’installazione</label><textarea id="iGuide" name="guide" rows="16" maxlength="20000">${esc(dv("inst","guide",inst.guide||""))}</textarea>
+      <span class="hint">Una riga vuota separa i paragrafi. “# Titolo” per un titolo, “- ” per un elenco puntato, “1. ” per i passaggi numerati. I link https:// diventano cliccabili.</span></div>
+      <div class="btns"><button type="button" data-act="inst-save">Salva pagina</button></div></form></section></div>`;
+  }
+  return h;
+}
+
+/* -- organizzatore -- */
+function vAdmin(){
+  const m=M(), N=state.players.length, plan=teamPlan(N,+dv("set","teamSize",m.teamSize||0)||0);
+  let h=`<h2>Organizzatore</h2><div class="admin">`;
+  h+=`<section><h3>Impostazioni</h3><form data-form="set" onsubmit="return false">
+    <div class="row"><label class="l" for="sTitle">Nome del torneo</label><input type="text" id="sTitle" name="title" maxlength="60" value="${esc(dv("set","title",m.title||""))}"></div>
+    <div class="row"><label class="l" for="sClose">Chiusura iscrizioni</label><input type="datetime-local" id="sClose" name="closeAt" value="${esc(dv("set","closeAt",toLocalInput(m.closeAt)))}">
+      <span class="hint">Allo scadere il modulo si blocca da solo. Le squadre le generi tu qui sotto.</span></div>
+    <div class="row"><label class="l" for="sRtw">Round per vincere una mappa</label><input type="number" id="sRtw" name="roundsToWin" min="3" max="16" value="${esc(dv("set","roundsToWin",m.roundsToWin))}"></div>
+    <div class="btns"><button type="button" data-act="set-save">Salva impostazioni</button></div></form></section>`;
+
+  if(m.phase==="iscrizioni"){
+    h+=`<section><h3>Iscrizioni</h3><p>${regOpen()?"Aperte":"Chiuse"}. ${N} iscritti.</p><div class="btns">
+      ${regOpen()?`<button type="button" class="ghost" data-act="close-now">Chiudi adesso</button>`:`<button type="button" class="ghost" data-act="reopen">Riapri</button>`}</div></section>`;
+  }
+  if(m.phase!=="torneo"){
+    const ts=+dv("set","teamSize",m.teamSize||0);
+    h+=`<section><h3>Squadre</h3>
+      <div class="row" style="max-width:320px"><label class="l" for="sSize">Giocatori per squadra</label>
+      <select id="sSize" name="teamSize" data-form="set">${[0,2,3,4,5].map(s=>`<option value="${s}"${s===ts?" selected":""}>${s?s+" per squadra":"Automatico"}</option>`).join("")}</select></div>
+      <p>Con ${N} iscritti: <strong>${esc(planText(plan))}</strong>.${plan?` ${esc(formatText(plan.teams))}`:""}</p>
+      <div class="btns"><button type="button" data-act="gen"${plan?"":" disabled"}>${m.teams.length?"Rimescola squadre":"Genera squadre"}</button>
+      ${m.teams.length?`<button type="button" data-act="start" data-confirm>Avvia torneo</button>`:""}</div>
+      <p class="hint">Generare le squadre chiude le iscrizioni. Puoi rimescolare quante volte vuoi finché non avvii il torneo.</p></section>`;
+    h+=`<section><h3>Livello dei giocatori</h3><p class="muted">Il livello del giocatore viene dalle sue risposte. Apri un profilo e dai il tuo giudizio con i pallini: il livello finale è la media tra il suo e il tuo. Senza il tuo giudizio vale solo il suo.</p>
+      <div class="scroll"><table><thead><tr><th>Nickname</th><th class="num">Suo</th><th class="num">Tuo</th><th class="num">Finale</th><th></th></tr></thead><tbody>`+
+      state.players.slice().sort((a,b)=>skill(b)-skill(a)).map(p=>{const al=adminLevel(p);return `<tr${state.openProfile===p.id?' class="me"':""}><td>${esc(p.nick)}${p.manual?' <span class="muted">(aggiunto)</span>':""}</td>
+        <td class="num lv">${selfLevel(p).toFixed(1)}</td><td class="num lv">${al==null?"–":al.toFixed(1)}</td><td class="num lv"><strong>${skill(p).toFixed(1)}</strong></td>
+        <td><div class="btns"><button class="small ghost" data-act="open-prof" data-id="${esc(p.id)}">${state.openProfile===p.id?"Chiudi":"Profilo"}</button>
+        <button class="small warn" data-act="del-player" data-id="${esc(p.id)}" data-confirm>Elimina</button></div></td></tr>`;}).join("")+
+      `</tbody></table></div>`+profilePanel()+`</section>`;
+    h+=`<section><h3>Aggiungi un giocatore</h3><p class="muted">Per chi non riesce a iscriversi dalla pagina. Compila tu il suo profilo.</p><form data-form="add" onsubmit="return false">
+      <div class="row"><label class="l" for="aNick">Nickname</label><input type="text" id="aNick" name="nick" maxlength="24" value="${esc(dv("add","nick",""))}"></div>
+      ${QS.map(x=>dotsField("add",x.k,x.t,x.h,dv("add",x.k,0),null)).join("")}
+      <div class="btns" style="margin-top:14px"><button type="button" data-act="add-player">Aggiungi</button></div></form></section>`;
+  } else {
+    h+=`<section><h3>Torneo in corso</h3><p>Inserisci i risultati dalla sezione <a href="#tabellone">Tabellone</a>. Le squadre successive si riempiono da sole.</p>
+      <div class="btns"><button type="button" class="warn" data-act="stop" data-confirm>Torna alle squadre (cancella i risultati)</button></div></section>`;
+  }
+  const pz=prizes();
+  h+=`<section><h3>Montepremi</h3><p class="muted">Totale ${fmtEur(prizeTotal())}. Questi sono gli importi con il terzo posto premiato. ${prizeRuleText()} Adesso: ${effPrizes().slice(0,paidPlaces()).map((v,i)=>`${i+1}ª ${fmtEur(v)}`).join(", ")}.</p><form data-form="prize" onsubmit="return false"><div class="btns">`+
+    ["1ª","2ª","3ª"].map((l,i)=>`<label style="display:flex;gap:6px;align-items:center">${l} <input type="number" min="0" step="5" name="p${i}" style="width:90px" value="${esc(dv("prize","p"+i,pz[i]))}"> €</label>`).join("")+
+    `<button type="button" data-act="prize-save">Salva montepremi</button></div></form></section>`;
+  h+=`<section><h3>Installazione del gioco</h3><p>Il link per scaricare il gioco e la guida si modificano direttamente nella pagina <a href="#installazione">Installa il gioco</a>.</p></section>`;
+  if(state.fb) h+=`<section><h3>Come far iscrivere gli amici</h3><ol class="steps">
+    <li>Fissa la chiusura delle iscrizioni qui sopra.</li>
+    <li>Manda a tutti il link di questa pagina: chiunque lo apra può iscriversi, senza account.</li>
+    <li>Ognuno può modificare o ritirare solo la propria iscrizione, dallo stesso telefono o computer con cui si è iscritto.</li>
+    <li>A iscrizioni chiuse genera le squadre, controlla che siano sensate e avvia il torneo.</li></ol></section>`;
+  else h+=`<section><h3>Come far iscrivere gli amici</h3><ol class="steps">
+    <li>Fissa la chiusura delle iscrizioni qui sopra.</li>
+    <li>Dal pulsante Condividi della pagina invita ogni amico con la sua email, con permesso di modifica: solo così può salvare la propria iscrizione.</li>
+    <li>Chi apre il link pubblico vede iscritti, squadre e tabellone ma non può iscriversi: aggiungilo tu da qui.</li>
+    <li>A iscrizioni chiuse genera le squadre, controlla che siano sensate e avvia il torneo.</li></ol></section>`;
+  return h+`</div>`;
+}
+
+function profilePanel(){
+  const p=state.players.find(x=>x.id===state.openProfile); if(!p) return "";
+  const r=M().ratings?.[p.id], mine=(r&&typeof r==="object")?r:{};
+  const form="adm-"+p.id;
+  return `<form class="prof" onsubmit="return false"><h4>${esc(p.nick)}</h4>
+    <p class="muted">${esc(p.role||"")}${p.mic===false?", senza microfono":""}${p.note?`. Note: ${esc(p.note)}`:""}</p>
+    <p>Livello suo ${selfLevel(p).toFixed(1)}, tuo ${adminLevel(p)==null?"non ancora dato":adminLevel(p).toFixed(1)}, finale <strong>${skill(p).toFixed(1)}</strong> su 10.</p>
+    ${QS.map(x=>dotsField(form,x.k,x.t,x.h,dv(form,x.k,mine[x.k]??0),p.q?p.q[x.k]??0:null)).join("")}
+    <div class="btns" style="margin-top:14px"><button type="button" data-act="prof-save" data-id="${esc(p.id)}">Salva il mio giudizio</button>
+    ${r!=null?`<button type="button" class="ghost" data-act="prof-clear" data-id="${esc(p.id)}">Togli il mio giudizio</button>`:""}</div>
+    <p class="hint">Puoi lasciare vuote le domande su cui non hai un’opinione: conta la media di quelle che compili.</p></form>`;
+}
+
+/* -- come funziona -- */
+function flowStrip(){
+  return `<ol class="flow" aria-label="Come funziona in breve">
+    <li><strong>Ti iscrivi</strong><span>Nickname e quanto sei forte, onestamente.</span></li>
+    <li><strong>Chiudono le iscrizioni</strong><span>Allo scadere del conto alla rovescia.</span></li>
+    <li><strong>Squadre equilibrate</strong><span>Forti e meno forti mescolati in base al numero di iscritti.</span></li>
+    <li><strong>Tre vite</strong><span>Ogni sconfitta costa una vita, si esce solo alla terza. In palio ${fmtEur(prizeTotal())}.</span></li>
+  </ol><p class="muted"><a href="#come-funziona">Come funziona nei dettagli</a></p>`;
+}
+function vHow(){
+  const m=M(), rtw=+m.roundsToWin||6;
+  let h=`<h2>Come funziona</h2><p class="lead">Un torneo di Cerca e distruggi tra amici, con squadre fatte in modo che nessuna sia già vincitrice in partenza.</p>`;
+  h+=`<h3>1. Iscrizione</h3><p>Nella sezione Iscrizione scrivi il tuo nickname e ti dai un voto da 1 a 5 pallini su sette cose: ${esc(QS.map(x=>x.t.toLowerCase()).join(", "))}. Poi scegli il ruolo che preferisci. Puoi cambiare le risposte o ritirarti finché le iscrizioni sono aperte.</p>
+  <p>La media dei pallini diventa un livello da 1 a 10. L’organizzatore compila lo stesso profilo con il suo giudizio, così chi si sopravvaluta o si sottovaluta viene corretto: il livello finale è la media tra il tuo e il suo. Il livello di ciascuno lo vede solo l’organizzatore.</p>`;
+  h+=`<h3>2. Chiusura delle iscrizioni</h3><p>In cima alla pagina c’è il conto alla rovescia. Quando arriva a zero il modulo si blocca. Chi si è perso la scadenza può chiedere all’organizzatore di aggiungerlo a mano, finché le squadre non sono fatte.</p>`;
+  h+=`<h3>3. Le squadre</h3><p>Il numero di giocatori per squadra dipende da quanti siamo. Si cerca di fare squadre da 3, poi da 4, poi da 2, con almeno tre squadre per avere un vero torneo. Se i conti non tornano, una o più squadre hanno un giocatore in più e in cambio ricevono giocatori un po’ meno forti.</p>
+  <div class="scroll"><table style="max-width:560px"><thead><tr><th class="num">Iscritti</th><th>Squadre</th><th class="num">Partite</th><th>Durata stimata</th></tr></thead><tbody>`+
+  [6,7,8,9,10,11,12,14,15,16].map(n=>{const p=teamPlan(n,0),e=estimate(p.teams);return `<tr><td class="num">${n}</td><td>${esc(planText(p))}</td><td class="num">${e.count}</td><td>${esc(fmtDur(e.min).replace("circa ",""))}</td></tr>`;}).join("")+
+  `</tbody></table></div>
+  <p style="margin-top:12px">Per bilanciare, la pagina prova centinaia di combinazioni e tiene quella in cui il livello medio delle squadre è il più simile possibile. Il giocatore più forte di ogni squadra fa da capitano.</p>`;
+  h+=`<h3>4. Il torneo: tre vite</h3><p>Ogni squadra parte con 3 vite. A ogni sconfitta ne perde una, e alla terza è eliminata. Nessuno esce dopo una serata storta: ogni squadra gioca almeno tre partite.</p>
+  <p>Il torneo va a turni. A ogni turno si affrontano squadre con lo stesso numero di sconfitte, quindi imbattute contro imbattute, ferite contro ferite. Se le squadre sono dispari, una riposa senza perdere vite. Le partite normali sono secche: vince chi arriva per primo a ${rtw} round. Quando restano le ultime squadre si passa al meglio delle 3 mappe. Vince l’ultima squadra rimasta in piedi.</p>
+  <p><strong>Montepremi di ${fmtEur(prizeTotal())}.</strong> Con gli iscritti di adesso: ${effPrizes().slice(0,paidPlaces()).map((v,i)=>`${i+1}ª ${fmtEur(v)}`).join(", ")}. ${prizeRuleText()} Il premio si divide tra i giocatori della squadra.</p>
+  <p>Nella sezione Tabellone trovi sempre la partita da giocare adesso. A fine partita il capitano fa una foto o uno screenshot del tabellone punteggi e la manda all’organizzatore. L’organizzatore inserisce il risultato e carica la foto: le squadre che vanno avanti si spostano da sole nel tabellone e tutti vedono la prova del risultato.</p>
+  <p>Chiudere le iscrizioni, fare le squadre, avviare il torneo e inserire i risultati può farlo solo chi ha la password dell’organizzatore.</p>`;
+  h+=`<h3>Domande</h3><dl class="faq">
+    <dt>Posso scegliere con chi giocare?</dt><dd>Scrivilo nelle note: l’organizzatore può rimescolare le squadre, ma l’equilibrio viene prima.</dd>
+    <dt>Il mio livello lo vedono gli altri?</dt><dd>No. Gli altri vedono solo il livello medio di ogni squadra.</dd>
+    <dt>E se siamo dispari?</dt><dd>Una squadra avrà un giocatore in più, compensato da compagni un po’ meno forti.</dd>
+    <dt>Quanto dura?</dt><dd>Dipende da quanti siamo: guarda la tabella qui sopra. Se è troppo ci si può fermare a fine turno e riprendere un’altra sera.</dd>
+    <dt>Dove scarico il gioco?</dt><dd>Nella sezione Installa il gioco trovi il link e la guida dell’organizzatore.</dd>
+    <dt>Cosa succede se uno non si presenta?</dt><dd>Dopo 10 minuti di ritardo la sua squadra perde la partita a tavolino. Le altre regole sono nella sezione Regolamento.</dd>
+  </dl>`;
+  return h;
+}
+
+/* -- piè di pagina e accesso organizzatore (solo fuori da claude.ai) -- */
+function renderFoot(){
+  const f=$("#foot"); if(!f) return;
+  if(!state.fb){f.innerHTML=`<span>Torneo COD4, Cerca e distruggi</span>`;return;}
+  if(state.isOwner){f.innerHTML=`<span>Sei entrato come organizzatore.</span><button class="small ghost" data-act="logout">Esci</button>`;return;}
+  if(f.querySelector("#pw")) return;
+  f.innerHTML=`<form class="pw" onsubmit="return false"><label for="pw">Area organizzatore</label>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
+    <button type="submit" class="small" data-act="login">Entra</button></form>`;
+}
+async function adminLogin(){
+  if(!state.fb){return;}
+  const pw=$("#pw")?.value||"";
+  if(!pw){toast("Scrivi la password.");return;}
+  if(!ADMIN_EMAIL){toast("Manca ADMIN_EMAIL nella configurazione della pagina.");return;}
+  try{await state.fb.auth.signInWithEmailAndPassword(ADMIN_EMAIL,pw);location.reload();}
+  catch(e){toast(e&&e.code==="auth/too-many-requests"?"Troppi tentativi, riprova tra qualche minuto.":"Password sbagliata.");}
+}
+async function adminLogout(){if(state.fb){await state.fb.auth.signOut();location.reload();}}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+async function initFirebase(){
+  const base="https://www.gstatic.com/firebasejs/10.12.2/";
+  await loadScript(base+"firebase-app-compat.js");
+  await loadScript(base+"firebase-auth-compat.js");
+  await loadScript(base+"firebase-firestore-compat.js");
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth=firebase.auth();
+  let u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x);});});
+  if(!u){try{u=(await auth.signInAnonymously()).user;}catch(e){u=null;}}
+  state.fb={auth};
+  state.myId=u?u.uid:null;
+  state.isOwner=!!(ADMIN_EMAIL&&u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+  return firebase.firestore();
+}
+
+/* -- foto dei risultati -- */
+function shotSrc(id){const v=state.shots[id];return (typeof v==="string"&&(v.startsWith("data:image/")||v.startsWith("https://")||v.startsWith("/_blob/")))?v:null;}
+function compress(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let max=1400,q=0.72,out="";
+      for(let i=0;i<8;i++){
+        const k=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL("image/jpeg",q);
+        if(out.length<700000) break;
+        max=Math.round(max*0.82);q=Math.max(0.5,q-0.05);
+      }
+      res(out);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"));};
+    img.src=url;
+  });
+}
+async function uploadShot(id,file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){toast("Scegli un’immagine.");return;}
+  toast("Carico la foto…");
+  try{
+    const data=await compress(file);
+    await state.db.doc("shots/"+id).set({img:data,at:Date.now()});
+    toast("Foto caricata.");
+  }catch(e){toast(e&&e.code?errText(e):"Non riesco a leggere questa immagine. Prova con uno screenshot JPG o PNG.");}
+}
+function openShot(id){
+  const src=shotSrc(id); if(!src) return;
+  const x=M().matches.find(z=>z.id===id);
+  const a=x&&x.a,b=x&&x.b;
+  $("#lbImg").src=src;
+  $("#lbImg").alt=x?`Foto del risultato del turno ${x.round}`:"Foto del risultato";
+  $("#lbCap").textContent=x?`Turno ${x.round}: ${a?teamName(a):"?"} ${x.done?x.sa:""}–${x.done?x.sb:""} ${b?teamName(b):"?"}`:"";
+  const d=$("#lb"); if(d.showModal) d.showModal(); else d.setAttribute("open","");
+}
+document.addEventListener("change",e=>{const el=e.target.closest("input[data-shot]");if(el&&state.db){uploadShot(el.dataset.shot,el.files[0]);el.value="";}});
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")$("#lb").close();});
+
+/* ---------- azioni ---------- */
+const armed=new WeakMap();
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  if(b.hasAttribute("data-confirm")&&!armed.get(b)){
+    armed.set(b,b.textContent);b.classList.add("warn","armed");b.textContent="Sicuro? Clicca di nuovo";
+    setTimeout(()=>{if(b.isConnected&&armed.get(b)){b.textContent=armed.get(b);b.classList.remove("armed");armed.delete(b);}},4000);return;
+  }
+  armed.delete(b);
+  const act=b.dataset.act,id=b.dataset.id;
+  if(act==="login"){adminLogin();return;} if(act==="logout"){adminLogout();return;}
+  if(act==="view-shot"){openShot(id);return;} if(act==="lb-close"){$("#lb").close();return;}
+  if(!state.db){toast("La pagina non è collegata al database: le modifiche non si possono salvare.");return;}
+  ({
+    "reg-save":regSave,
+    "reg-del":async()=>{try{await state.db.doc("players/"+state.myId).delete();delete drafts.reg;toast("Iscrizione ritirata.");}catch(err){toast(errText(err));}},
+    "score":()=>saveScore(id),
+    "unscore":()=>unscore(id),
+    "set-save":()=>{const t=String(dv("set","title",M().title)).trim().slice(0,60)||"Torneo COD4";
+      const c=dv("set","closeAt",toLocalInput(M().closeAt)); const ca=c?new Date(c).getTime():null;
+      const r=clamp(parseInt(dv("set","roundsToWin",M().roundsToWin),10)||6,3,16);
+      saveMeta(m=>{m.title=t;m.closeAt=ca;m.roundsToWin=r;if(ca&&ca>Date.now()&&m.phase==="iscrizioni")m.closed=false;return m;},"Impostazioni salvate.");
+      delete drafts.set?.title;delete drafts.set?.closeAt;delete drafts.set?.roundsToWin;},
+    "close-now":()=>saveMeta(m=>{m.closed=true;return m;},"Iscrizioni chiuse."),
+    "reopen":()=>saveMeta(m=>{m.closed=false;if(m.closeAt&&m.closeAt<=Date.now())m.closeAt=null;return m;},"Iscrizioni riaperte."),
+    "gen":()=>{const ts=+dv("set","teamSize",M().teamSize||0);const plan=teamPlan(state.players.length,ts);if(!plan)return;
+      const teams=makeTeams(state.players,plan);
+      saveMeta(m=>{m.teamSize=ts;m.teams=teams;m.phase="squadre";m.closed=true;return m;},"Squadre pronte. Guardale nella sezione Squadre.");},
+    "start":()=>{if(M().teams.length<2)return;
+      saveMeta(m=>{startTournament(m);m.phase="torneo";return m;},"Torneo avviato.").then(()=>{location.hash="tabellone";});},
+    "stop":()=>saveMeta(m=>{m.rounds=[];m.matches=[];m.finished=false;m.phase="squadre";return m;},"Torneo azzerato, squadre conservate."),
+    "prize-save":()=>{const v=[0,1,2].map(i=>{const n=parseFloat(String(dv("prize","p"+i,prizes()[i])).replace(",","."));return isFinite(n)&&n>=0?Math.round(n*100)/100:null;});
+      if(v.includes(null)){toast("Inserisci importi validi.");return;}
+      delete drafts.prize;saveMeta(m=>{m.prizes=v;return m;},`Montepremi salvato: ${fmtEur(v[0]+v[1]+v[2])}.`);},
+    "inst-save":()=>{const inst=M().install||{};const url=String(dv("inst","url",inst.url||"")).trim();
+      if(url&&!/^https:\/\//i.test(url)){toast("Il link deve iniziare con https://");return;}
+      const data={url,label:String(dv("inst","label",inst.label||"")).trim().slice(0,60),guide:String(dv("inst","guide",inst.guide||"")).slice(0,20000)};
+      delete drafts.inst;saveMeta(m=>{m.install=data;return m;},"Pagina di installazione salvata.");},
+    "open-prof":()=>{state.openProfile=state.openProfile===id?null:id;render(true);},
+    "prof-save":()=>{const form="adm-"+id;const cur=M().ratings?.[id];const q=readQ(form,(cur&&typeof cur==="object")?cur:{});
+      if(!Object.keys(q).length){toast("Dai almeno un voto con i pallini.");return;}
+      delete drafts[form];saveMeta(m=>{m.ratings=m.ratings||{};m.ratings[id]=q;return m;},"Giudizio salvato.");},
+    "prof-clear":()=>{delete drafts["adm-"+id];saveMeta(m=>{if(m.ratings)delete m.ratings[id];return m;},"Giudizio tolto.");},
+    "del-shot":async()=>{try{await state.db.doc("shots/"+id).delete();toast("Foto rimossa.");}catch(err){toast(errText(err));}},
+    "del-player":async()=>{try{await state.db.doc("players/"+id).delete();toast("Giocatore eliminato.");}catch(err){toast(errText(err));}},
+    "add-player":async()=>{const nick=String(dv("add","nick","")).trim().slice(0,24);if(!nick){toast("Scrivi un nickname.");return;}
+      if(state.players.some(p=>p.nick.toLowerCase()===nick.toLowerCase())){toast("Questo nickname è già iscritto.");return;}
+      const q=readQ("add",{});const miss=QS.filter(x=>!q[x.k]);
+      if(miss.length){toast(`Compila anche: ${miss.map(x=>x.t).join(", ")}.`);return;}
+      try{await state.db.doc("players/m-"+rid()).set({nick,q,role:ROLES[3],mic:true,note:"",createdAt:Date.now(),manual:true});delete drafts.add;toast(`${nick} aggiunto.`);render(true);}catch(err){toast(errText(err));}}
+  })[act]?.();
+});
+function onField(e){
+  const el=e.target; if(!el.name) return;
+  const form=el.dataset.form||el.closest("[data-form]")?.dataset.form; if(!form) return;
+  setDraft(form,el.name,el.type==="checkbox"?el.checked:el.value);
+  if(el.type==="radio"&&el.closest(".dots")){const v=+el.value;el.closest(".dots").querySelectorAll("input").forEach(i=>i.classList.toggle("on",+i.value<=v));}
+  if(el.type==="range"){const o=el.parentElement.querySelector("output");if(o)o.textContent=el.value;}
+  if(el.name==="teamSize"&&e.type==="change") render(true);
+}
+document.addEventListener("input",onField);
+document.addEventListener("change",onField);
+window.addEventListener("hashchange",()=>{render(true);window.scrollTo(0,0);});
+
+/* ---------- immagine di sfondo opzionale ---------- */
+(()=>{const src="sfondo.jpg",img=new Image();
+  img.onload=()=>{document.documentElement.style.setProperty("--hero-img",`url("${src}")`);document.documentElement.classList.add("has-bg");};
+  img.src=src;})();
+
+/* ---------- avvio ---------- */
+render(true);
+(async()=>{
+  let db=null,user=null;
+  if(window.claude?.use) [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(!db&&FIREBASE_CONFIG){try{db=await initFirebase();}catch(e){db=null;}}
+  state.db=db; state.user=user;
+  if(!db){state.noDb=true;state.metaReady=true;state.playersReady=true;render();return;}
+  if(user){
+    state.isOwner=await user.isOwner();
+    state.canWrite=await user.can("data.write");
+    state.myId=await user.id();
+  }
+  if(!state.myId){
+    try{state.myId=localStorage.getItem("cod4-me");if(!state.myId){state.myId="p-"+rid();localStorage.setItem("cod4-me",state.myId);}}
+    catch{state.myId="p-"+rid();}
+  }
+  const timer=setTimeout(()=>{state.offline=true;render();},10000);
+  const settle=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);state.offline=false;}};
+  db.doc("meta/tournament").onSnapshot(s=>{state.meta=s.exists?s.data():null;state.metaReady=true;settle(s);render();},
+    ()=>{clearTimeout(timer);state.metaReady=true;render();});
+  db.collection("shots").onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data().img;});state.shots=o;render();},()=>{});
+  db.collection("players").onSnapshot(s=>{state.players=s.docs.map(d=>Object.assign({id:d.id},d.data()));state.playersReady=true;settle(s);render();},
+    ()=>{clearTimeout(timer);state.playersReady=true;render();});
+})();
+</script>
+</body>
+</html>
