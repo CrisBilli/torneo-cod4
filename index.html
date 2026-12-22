@@ -153,6 +153,48 @@ td input[type=number]{width:72px;padding:5px 7px}
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 
+/* albero del torneo e premi */
+.tree{--v:min(var(--w),calc(100vw - 40px));width:max(100%,var(--v));margin:0 0 26px;margin-left:min(0px,calc((100% - var(--v))/2));overflow-x:auto;padding:10px 12px;background:var(--surface2);border:1px solid var(--line)}
+.tree:focus-visible{outline:2px solid var(--signal)}
+.tree-in{position:relative}
+.tree svg{position:absolute;inset:0;overflow:visible}
+.tree path{fill:none;stroke-width:2.5;stroke:var(--line)}
+.tree path.win{stroke:var(--win)}
+.tree path.lose{stroke:var(--signal);stroke-dasharray:6 5}
+.th{position:absolute;top:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:1.1rem;color:var(--muted)}
+.tn{position:absolute;background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow:hidden;font-size:.86rem;line-height:21px}
+.tn.live{box-shadow:0 0 0 2px var(--signal)}
+.tn-h{height:26px;line-height:26px;padding:0 8px;display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.8rem;white-space:nowrap}
+.ko{color:var(--signal);font-weight:600}
+.ts{border-top:1px solid var(--line);overflow:hidden}
+.ts + .ts{margin-top:1px}
+button.tt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;width:100%;height:30px;padding:0 8px;font-size:.95rem}
+button.tt:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.tt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tt .lives{margin-left:0}
+.tree i{font-style:normal;color:var(--olive);font-weight:600;font-variant-numeric:tabular-nums}
+.tree em{font-style:normal;margin-left:auto;font-variant-numeric:tabular-nums}
+.tt em{font-weight:700;font-size:1.05rem}
+.ts.w .tt em{color:var(--win)}
+.ts.l .tt b{color:var(--muted)}
+.tp{height:21px;display:flex;gap:7px;padding:0 8px;color:var(--muted)}
+.tp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.tn.cup{display:flex;flex-direction:column;justify-content:center;padding:0 12px;box-shadow:0 0 0 3px var(--signal)}
+.tn.cup strong{font-family:"Black Ops One","Impact",sans-serif;font-weight:400;font-size:1.4rem;line-height:1.3}
+.tn.cup span{overflow:hidden;text-overflow:ellipsis}
+.tn.tbd{box-shadow:none;border:2px dashed var(--line);background:transparent}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.award{background:var(--surface);border-top:4px solid var(--signal);padding:12px 14px}
+.award .who{font-family:"Black Ops One","Impact",sans-serif;font-size:1.25rem;display:grid;gap:6px;margin:6px 0}
+.award .who > span{display:flex;align-items:center;gap:8px}
+.award .who .av{font-family:"Barlow",sans-serif}
+.kd{padding:8px 10px;background:var(--surface2)}
+.kdr{display:grid;grid-template-columns:1fr 62px 62px;gap:8px;align-items:center;margin-bottom:5px}
+.kdr span{overflow:hidden;text-overflow:ellipsis}
+.kdr input{padding:5px 7px}
+.kdh{font-size:.85rem;color:var(--muted)}
+.kdt{font-weight:700;margin:8px 0 4px}
+
 .admin section{border-top:2px solid var(--ink);padding-top:14px;margin-top:30px}
 .admin section:first-of-type{margin-top:10px}
 dl.rules{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;max-width:760px}
@@ -301,7 +343,7 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = "cristianbillimail@gmail.com";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
 
 /* ---------- costanti ---------- */
-const VERSION = "versione 13";
+const VERSION = "versione 14";
 const POOL = ["Backlot","Crash","Crossfire","District","Strike","Vacant","Ambush"];
 const EXP = [
   {l:"Ci gioco poco o niente", s:2},
@@ -578,7 +620,9 @@ function render(force){
   // non cancellare la password già scritta quando arrivano nuovi dati
   if(!force && v==="organizzatore" && !state.isOwner && $("#pw")?.value) return;
   const fn={"come-funziona":vHow,installazione:vInstall,iscrizione:vReg,iscritti:vList,squadre:vTeams,tabellone:vBracket,regolamento:vRules,organizzatore:vAdmin}[v];
+  const oldTree=$("#tree"), sx=oldTree?oldTree.scrollLeft:null;
   $("#view").innerHTML=fn();
+  const tree=$("#tree"); if(tree) tree.scrollLeft=sx!=null?sx:(M().phase==="torneo"&&!M().finished?(M().rounds.length-1)*310:0);
   renderFoot();
   syncRanges();
 }
@@ -688,7 +732,7 @@ function vList(){
     h+=`</tr>`;
   });
   h+=`</tbody></table></div>`;
-  if(!state.isOwner) h+=`<p class="muted" style="margin-top:14px">Il livello di ciascuno lo vede solo l’organizzatore: serve per fare le squadre, non per le classifiche.</p>`;
+  if(!levelsVisible()) h+=`<p class="muted" style="margin-top:14px">Il livello di ciascuno lo vede solo l’organizzatore: serve per fare le squadre, non per le classifiche.</p>`;
   return h;
 }
 
@@ -765,6 +809,7 @@ function matchCard(x,live){
       ${x.done?`<button class="small ghost" data-act="unscore" data-id="${esc(x.id)}">Annulla</button>`:""}
       <label class="file">${shot?"Cambia foto":"Carica foto"}<input type="file" accept="image/*" data-shot="${esc(x.id)}"></label>
       ${shot?`<button class="small ghost" data-act="del-shot" data-id="${esc(x.id)}" data-confirm>Rimuovi foto</button>`:""}</div>`;
+    h+=kdEditor(x);
   }
   return h+`</div>`;
 }
@@ -775,6 +820,118 @@ function podiumBlock(pod){
   pod.forEach((id,i)=>{const t=teamById(id),n=t?.players.length||1;
     h+=`<li><strong>${esc(teamName(id))}</strong>${pz[i]?`: ${fmtEur(pz[i])}, ${fmtEur(perHead(pz[i],n))} a testa`:""}</li>`;});
   return h+`</ol></div>`;
+}
+/* -- kill e morti: x.ks = {idGiocatore:{k,d}} dentro ogni partita -- */
+function levelsVisible(){return state.isOwner||!!M().showLevels;}
+function playerLevel(pid){const p=state.players.find(x=>x.id===pid);return p?skill(p):null;}
+function kdRatio(k,d){return d?k/d:k;}
+function playerTotals(m){
+  const o={};
+  m.teams.forEach(t=>t.players.forEach(p=>o[p.id]={id:p.id,nick:p.nick,team:t.name,g:0,k:0,d:0}));
+  m.matches.forEach(x=>{if(!x.done||!x.ks)return;Object.entries(x.ks).forEach(([id,v])=>{const r=o[id];if(!r)return;r.g++;r.k+=+v.k||0;r.d+=+v.d||0;});});
+  return Object.values(o).filter(r=>r.g).sort((a,b)=>b.k-a.k||a.d-b.d||a.nick.localeCompare(b.nick));
+}
+function awardsBlock(m){
+  const ps=playerTotals(m);
+  if(!ps.length) return `<h3>Premi individuali</h3><p class="muted">Premio Killer, Più morto e Miglior rapporto compaiono qui appena ci sono le kill e le morti della prima partita.</p>`;
+  const top=f=>{const v=Math.max(...ps.map(f));return {v,who:ps.filter(p=>Math.abs(f(p)-v)<1e-9)};};
+  const card=(t,r,txt)=>`<div class="award"><div class="muted">${t}</div><div class="who">${r.who.map(p=>`<span>${avatarOf(p.id,p.nick)}${esc(p.nick)}</span>`).join("")}</div><div>${txt}${r.who.length>1?", a pari merito":""}</div></div>`;
+  const k=top(p=>p.k),d=top(p=>p.d),r=top(p=>kdRatio(p.k,p.d)), lv=levelsVisible(), num=n=>n.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return `<h3>Premi individuali${m.finished?"":" (provvisori)"}</h3><div class="awards">`+
+    (k.v>0?card("Premio Killer",k,`${k.v} kill`):"")+(d.v>0?card("Più morto",d,`${d.v} ${d.v===1?"morte":"morti"}`):"")+(r.v>0?card("Miglior rapporto",r,`${num(r.v)} kill per morte`):"")+`</div>
+    <div class="scroll"><table><thead><tr><th class="num">#</th><th>Giocatore</th><th>Squadra</th>${lv?`<th class="num">Valore</th>`:""}<th class="num">Partite</th><th class="num">Kill</th><th class="num">Morti</th><th class="num">K/M</th><th class="num">Kill a partita</th></tr></thead><tbody>`+
+    ps.map((p,i)=>{const l=playerLevel(p.id);return `<tr${p.id===state.myId?' class="me"':""}><td class="num">${i+1}</td><td>${avatarOf(p.id,p.nick)}${esc(p.nick)}</td><td>${esc(p.team)}</td>${lv?`<td class="num">${l==null?"–":l.toFixed(1)}</td>`:""}<td class="num">${p.g}</td><td class="num"><strong>${p.k}</strong></td><td class="num">${p.d}</td><td class="num">${num(kdRatio(p.k,p.d))}</td><td class="num">${(p.k/p.g).toLocaleString("it-IT",{maximumFractionDigits:1})}</td></tr>`;}).join("")+
+    `</tbody></table></div>`;
+}
+function kdEditor(x){
+  const open=state.openKD===x.id, n=Object.keys(x.ks||{}).length;
+  let h=`<div class="edit"><button type="button" class="small ghost" data-act="kd-open" data-id="${esc(x.id)}" aria-expanded="${open}">${open?"Chiudi kill e morti":n?"Correggi kill e morti":"Inserisci kill e morti"}</button></div>`;
+  if(!open) return h;
+  h+=`<div class="kd"><div class="kdr kdh"><span></span><span>Kill</span><span>Morti</span></div>`;
+  [x.a,x.b].forEach(tid=>{const t=teamById(tid);if(!t)return;h+=`<div class="kdt">${esc(t.name)}</div>`;
+    t.players.forEach(p=>{const v=x.ks?.[p.id],f=(c,l)=>{const nm=x.id+"|"+p.id+"|"+c;return `<input type="number" inputmode="numeric" min="0" max="999" data-form="kd" name="${esc(nm)}" aria-label="${l} di ${esc(p.nick)}" value="${esc(dv("kd",nm,v?.[c]??""))}">`;};
+      h+=`<div class="kdr"><span>${esc(p.nick)}</span>${f("k","Kill")}${f("d","Morti")}</div>`;});});
+  return h+`<div class="btns" style="margin-top:8px"><button type="button" class="small" data-act="kd-save" data-id="${esc(x.id)}">Salva kill e morti</button></div><span class="hint">${x.bo>1?"Somma tutte le mappe giocate. ":""}Lascia vuoto chi non ha giocato.${x.done?"":" Contano nei premi quando salvi anche il risultato."}</span></div>`;
+}
+function saveKD(id){
+  const x=M().matches.find(z=>z.id===id); if(!x) return;
+  const ks={};
+  for(const tid of [x.a,x.b]) for(const p of teamById(tid)?.players||[]){
+    const g=c=>String(dv("kd",id+"|"+p.id+"|"+c,x.ks?.[p.id]?.[c]??"")).trim(), k=g("k"), d=g("d");
+    if(k===""&&d==="") continue;
+    if(![k,d].every(v=>v===""||(/^\d+$/.test(v)&&+v<=999))){toast(`Controlla i numeri di ${p.nick}: servono interi da 0 a 999.`);return;}
+    ks[p.id]={k:+k||0,d:+d||0};
+  }
+  for(const key of Object.keys(drafts.kd||{})) if(key.startsWith(id+"|")) delete drafts.kd[key];
+  state.openKD=null;
+  saveMeta(m=>{const z=m.matches.find(q=>q.id===id);if(!z)return null;z.ks=ks;return m;},"Kill e morti salvate.").then(()=>render(true));
+  render(true);
+}
+/* kill inventate ma coerenti: si ha una sola vita a round, e le kill di una squadra sono le morti dell'altra */
+function fakeKills(m,x){
+  const T=id=>m.teams.find(t=>t.id===id).players, A=T(x.a), B=T(x.b), ks={};
+  [...A,...B].forEach(p=>ks[p.id]={k:0,d:0});
+  const w=p=>Math.pow(playerLevel(p.id)||5,1.3);
+  const pick=(l,f)=>{let r=Math.random()*l.reduce((s,p)=>s+f(p),0);for(const p of l){r-=f(p);if(r<=0)return p;}return l[l.length-1];};
+  const hit=(from,to,n)=>{let alive=to.slice();while(n-->0&&alive.length){const v=pick(alive,p=>1/w(p));alive=alive.filter(p=>p!==v);ks[v.id].d++;ks[pick(from,w).id].k++;}};
+  const round=aw=>{const [W,L]=aw?[A,B]:[B,A];hit(W,L,Math.random()<.7?L.length:L.length-1);hit(L,W,Math.floor(Math.random()*W.length));};
+  const need=+m.roundsToWin||6, map=(ra,rb)=>{for(let i=0;i<ra;i++)round(true);for(let i=0;i<rb;i++)round(false);};
+  if(x.bo===1) map(x.sa,x.sb);
+  else {for(let i=0;i<x.sa;i++)map(need,Math.floor(Math.random()*need));for(let i=0;i<x.sb;i++)map(Math.floor(Math.random()*need),need);}
+  x.ks=ks;
+}
+
+/* -- albero del torneo: una colonna per turno, una linea per ogni squadra -- */
+function treeBlock(m){
+  if(!m.rounds.length) return "";
+  const W=236,GX=74,GY=22,HEAD=26,TH=30,PH=21,PAD=6,TOP=34, lv=levelsVisible(), st=teamStats(m);
+  const T=id=>m.teams.find(t=>t.id===id), sideH=id=>TH+(T(id)?.players.length||0)*PH+PAD;
+  const cols=[], lastY={};
+  m.rounds.forEach((r,ri)=>{
+    const ns=m.matches.filter(x=>x.round===r.n).map(x=>({x,ids:[x.a,x.b],h:HEAD+sideH(x.a)+sideH(x.b)+1,l:Math.min(x.la,x.lb)}));
+    (r.byes||[]).forEach(id=>ns.push({bye:id,ids:[id],h:HEAD+TH,l:9}));
+    const src=n=>{const v=n.ids.map(i=>lastY[i]).filter(y=>y!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;};
+    ns.sort((a,b)=>a.l-b.l||src(a)-src(b));
+    let y=0;ns.forEach(n=>{n.y=y;n.cx=ri*(W+GX);y+=n.h+GY;n.ids.forEach((id,i)=>lastY[id]=n.y+HEAD+TH/2+(i?sideH(n.ids[0])+1:0));});
+    cols.push({r,ns,h:y-GY});
+  });
+  const pod=m.finished?ranking()[0]?.id:null, open=!m.finished;
+  const H=Math.max(...cols.map(c=>c.h),120), nCols=cols.length+1, width=nCols*W+(nCols-1)*GX;
+  const at={};let nodes="",lines="";
+  const line=(tid,p,q,c)=>{const dx=(q[0]-p[0])/2;lines+=`<path class="${c}" data-team="${esc(tid)}" d="M${p[0]} ${p[1]} C${p[0]+dx} ${p[1]} ${q[0]-dx} ${q[1]} ${q[0]} ${q[1]}"/>`;};
+  const nx=nextMatch();
+  cols.forEach((c,ci)=>{
+    const off=TOP+(H-c.h)/2, x0=ci*(W+GX);
+    nodes+=`<div class="th" style="left:${x0}px;width:${W}px">Turno ${c.r.n}</div>`;
+    c.ns.forEach(n=>{
+      const y0=off+n.y;let inner="";
+      const side=(id,i)=>{
+        const y=y0+HEAD+TH/2+(i?sideH(n.ids[0])+1:0), prev=at[id];
+        if(prev) line(id,prev.p,[x0,y],prev.c);
+        const x=n.x, won=x&&x.done&&((x.sa>x.sb)===(i===0)), lost=x&&x.done&&!won, l0=x?(i?x.lb:x.la):null, l1=l0==null?null:l0+(lost?1:0);
+        at[id]={p:[x0+W,y],c:!x||!x.done?"bye":won?"win":"lose"};
+        const t=T(id), head=`<button type="button" class="tt" data-act="tree-team" data-id="${esc(id)}" title="Evidenzia il percorso"><b>${esc(t?.name||"?")}</b><i>${t?t.avg.toFixed(1):""}</i>${l1==null?"":livesDots(l1)}<em>${x&&x.done?(i?x.sb:x.sa):""}</em></button>`;
+        if(!x) return `<div class="ts" data-team="${esc(id)}">${head}</div>`;
+        return `<div class="ts${won?" w":""}${lost?" l":""}" data-team="${esc(id)}" style="height:${sideH(id)}px">${head}`+
+          (t?.players||[]).map(p=>{const k=x.ks?.[p.id],v=lv?playerLevel(p.id):null;return `<div class="tp"><span>${esc(p.nick)}</span>${v==null?"":`<i>${v.toFixed(1)}</i>`}<em>${k?`${k.k}/${k.d}`:""}</em></div>`;}).join("")+`</div>`;
+      };
+      if(n.bye) inner=`<div class="tn-h"><span>Riposa</span></div>`+side(n.bye,0);
+      else {
+        const x=n.x, out=x.done&&(x.sa>x.sb?x.lb:x.la)+1>=LIVES?(x.sa>x.sb?x.b:x.a):null;
+        inner=`<div class="tn-h"><span>${x.final?"Finale":x.bo===1?esc(x.maps[0]):`Al meglio di ${x.bo}`}</span><span>${out?`<b class="ko">${esc(teamName(out))} fuori</b>`:x.done?"":nx&&nx.m.id===x.id?`<b class="ko">Si gioca ora</b>`:"Da giocare"}</span></div>`+side(x.a,0)+side(x.b,1);
+      }
+      nodes+=`<div class="tn${n.bye?" by":""}${nx&&n.x&&nx.m.id===n.x.id?" live":""}" style="left:${x0}px;top:${y0}px;width:${W}px;height:${n.h}px">${inner}</div>`;
+    });
+  });
+  const ex=cols.length*(W+GX), ey=TOP+H/2;
+  if(pod){line(pod,at[pod].p,[ex,ey],"win");
+    nodes+=`<div class="tn cup" style="left:${ex}px;top:${ey-48}px;width:${W}px;height:96px"><span class="muted">Campione</span><strong>${esc(teamName(pod))}</strong><span>${esc(T(pod).players.map(p=>p.nick).join(", "))}</span></div>`;}
+  else if(open) nodes+=`<div class="tn cup tbd" style="left:${ex}px;top:${ey-48}px;width:${W}px;height:96px"><strong>Turno ${m.rounds.length+1}</strong><span class="muted">Gli accoppiamenti si decidono alla fine del turno ${m.rounds.length}.</span></div>`;
+  const sel=state.treeTeam&&T(state.treeTeam)?state.treeTeam:null;
+  const css=sel?`<style>#tree [data-team]:not([data-team="${CSS.escape(sel)}"]){opacity:.22}#tree path[data-team="${CSS.escape(sel)}"]{stroke-width:4}</style>`:"";
+  return `<h3>Albero del torneo</h3><p class="muted">Ogni colonna è un turno e ogni linea segue una squadra: piena se ha vinto, tratteggiata se ha perso una vita. Tocca una squadra per seguire il suo percorso${lv?", accanto a ogni nome c’è il suo valore da 1 a 10":""}. A destra kill/morti. Scorri di lato per vedere tutto.</p>
+  ${sel?`<div class="btns" style="margin-bottom:10px"><span>Percorso di <strong>${esc(teamName(sel))}</strong></span><button type="button" class="small ghost" data-act="tree-team" data-id="${esc(sel)}">Mostra tutte</button></div>`:""}
+  <div class="tree" id="tree" tabindex="0" aria-label="Albero del torneo" style="--w:${width+24}px">${css}<div class="tree-in" style="width:${width}px;height:${TOP+H+8}px"><svg width="${width}" height="${TOP+H+8}" aria-hidden="true">${lines}</svg>${nodes}</div></div>`;
 }
 /* -- anteprima del tabellone prima dell'avvio -- */
 function playerSig(){const m=M();return state.players.map(p=>p.id+":"+skill(p)).sort().join("|")+"#"+(+m.teamSize||0);}
@@ -789,7 +946,7 @@ function buildPreview(sim){
       const x=m.matches.find(z=>!z.done); if(!x){advance(m);continue;}
       const pa=1/(1+Math.exp(-(avg(x.a)-avg(x.b))*1.2)), aw=Math.random()<pa;
       const need=x.bo===1?(+m.roundsToWin||6):Math.ceil(x.bo/2), lose=Math.floor(Math.random()*need);
-      x.sa=aw?need:lose;x.sb=aw?lose:need;x.done=true;advance(m);
+      x.sa=aw?need:lose;x.sb=aw?lose:need;x.done=true;fakeKills(m,x);advance(m);
     }
   }
   return m;
@@ -827,8 +984,10 @@ function bracketCore(m){
   if(pod) h+=podiumBlock(pod);
   else if(nx) h+=`<div class="next"><span>${state.previewMode?"Prima partita":"Si gioca ora"}</span><span class="vs">${esc(teamName(nx.a))} contro ${esc(teamName(nx.b))}</span><span class="meta">Turno ${nx.m.round}, ${esc(nx.m.maps[0])}${nx.m.bo>1?" e seguenti":""}</span></div>`;
 
+  h+=treeBlock(m);
+  if(!state.previewMode||m.finished) h+=awardsBlock(m);
   const st=teamStats(m);
-  h+=`<h3>Classifica</h3><div class="scroll"><table><thead><tr><th class="num">#</th><th>Squadra</th><th>Vite</th><th class="num">V</th><th class="num">S</th><th class="num">Round</th><th>Stato</th></tr></thead><tbody>`+
+  h+=`<h3>Classifica squadre</h3><div class="scroll"><table><thead><tr><th class="num">#</th><th>Squadra</th><th>Vite</th><th class="num">V</th><th class="num">S</th><th class="num">Round</th><th>Stato</th></tr></thead><tbody>`+
     ranking().map((r,i)=>`<tr${r.out!=null?' class="muted"':""}><td class="num">${i+1}</td><td>${esc(teamName(r.id))}</td><td>${livesDots(r.l)}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.rf}-${r.ra}</td><td>${r.out!=null?`Fuori al turno ${r.out}`:(m.finished?"Campione":"In gioco")}</td></tr>`).join("")+
     `</tbody></table></div><p class="hint">Round: round vinti e persi nelle partite secche. A parità di turno di eliminazione contano meno sconfitte, più vittorie, poi la differenza round.</p>`;
 
@@ -956,6 +1115,8 @@ function vAdmin(){
     <div class="row"><label class="l" for="sClose">Chiusura iscrizioni</label><input type="datetime-local" id="sClose" name="closeAt" value="${esc(dv("set","closeAt",toLocalInput(m.closeAt)))}">
       <span class="hint">Allo scadere il modulo si blocca da solo. Le squadre le generi tu qui sotto.</span></div>
     <div class="row"><label class="l" for="sRtw">Round per vincere una mappa</label><input type="number" id="sRtw" name="roundsToWin" min="3" max="16" value="${esc(dv("set","roundsToWin",m.roundsToWin))}"></div>
+    <div class="row"><label class="check"><input type="checkbox" name="showLevels"${dv("set","showLevels",!!m.showLevels)?" checked":""}> Mostra a tutti il valore di ogni giocatore</label>
+      <span class="hint">Se è spento, nell’albero i valori li vedi solo tu.</span></div>
     <div class="btns"><button type="button" data-act="set-save">Salva impostazioni</button></div></form></section>`;
 
   if(m.phase==="iscrizioni"){
@@ -1032,7 +1193,7 @@ function vHow(){
   const m=M(), rtw=+m.roundsToWin||6;
   let h=`<h2>Come funziona</h2><p class="lead">Un torneo di Cerca e distruggi tra amici, con squadre fatte in modo che nessuna sia già vincitrice in partenza.</p>`;
   h+=`<h3>1. Iscrizione</h3><p>Nella sezione Iscrizione scrivi il tuo nickname e ti dai un voto da 1 a 5 pallini su sette cose: ${esc(QS.map(x=>x.t.toLowerCase()).join(", "))}. Poi scegli il ruolo che preferisci. Se vuoi aggiungi una foto: comparirà accanto al tuo nome nelle squadre. Puoi cambiare le risposte o ritirarti finché le iscrizioni sono aperte.</p>
-  <p>La media dei pallini diventa un livello da 1 a 10. L’organizzatore compila lo stesso profilo con il suo giudizio, così chi si sopravvaluta o si sottovaluta viene corretto: il livello finale è la media tra il tuo e il suo. Il livello di ciascuno lo vede solo l’organizzatore.</p>`;
+  <p>La media dei pallini diventa un livello da 1 a 10. L’organizzatore compila lo stesso profilo con il suo giudizio, così chi si sopravvaluta o si sottovaluta viene corretto: il livello finale è la media tra il tuo e il suo. ${m.showLevels?"Il valore di ciascuno si vede nell’albero del torneo.":"Il livello di ciascuno lo vede solo l’organizzatore."}</p>`;
   h+=`<h3>2. Chiusura delle iscrizioni</h3><p>In cima alla pagina c’è il conto alla rovescia. Quando arriva a zero il modulo si blocca. Chi si è perso la scadenza può chiedere all’organizzatore di aggiungerlo a mano, finché le squadre non sono fatte.</p>`;
   h+=`<h3>3. Le squadre</h3><p>Il numero di giocatori per squadra dipende da quanti siamo. Si cerca di fare squadre da 3, poi da 4, poi da 2, con almeno tre squadre per avere un vero torneo. Se i conti non tornano, una o più squadre hanno un giocatore in più e in cambio ricevono giocatori un po’ meno forti.</p>
   <div class="scroll"><table style="max-width:560px"><thead><tr><th class="num">Iscritti</th><th>Squadre</th><th class="num">Partite</th><th>Durata stimata</th></tr></thead><tbody>`+
@@ -1043,10 +1204,11 @@ function vHow(){
   <p>Il torneo va a turni. A ogni turno si affrontano squadre con lo stesso numero di sconfitte, quindi imbattute contro imbattute, ferite contro ferite. Se le squadre sono dispari, una riposa senza perdere vite. Le partite normali sono secche: vince chi arriva per primo a ${rtw} round. Quando restano le ultime squadre si passa al meglio delle 3 mappe. Vince l’ultima squadra rimasta in piedi.</p>
   <p><strong>Montepremi di ${fmtEur(prizeTotal())}.</strong> Con gli iscritti di adesso: ${effPrizes().slice(0,paidPlaces()).map((v,i)=>`${i+1}ª ${fmtEur(v)}`).join(", ")}. ${prizeRuleText()} Il premio si divide tra i giocatori della squadra.</p>
   <p>Nella sezione Tabellone trovi sempre la partita da giocare adesso. A fine partita il capitano fa una foto o uno screenshot del tabellone punteggi e la manda all’organizzatore. L’organizzatore inserisce il risultato e carica la foto: le squadre che vanno avanti si spostano da sole nel tabellone e tutti vedono la prova del risultato.</p>
+  <p>L’organizzatore può segnare anche kill e morti di ogni giocatore: da lì escono i premi individuali Killer, Più morto e Miglior rapporto.</p>
   <p>Chiudere le iscrizioni, fare le squadre, avviare il torneo e inserire i risultati può farlo solo chi ha la password dell’organizzatore.</p>`;
   h+=`<h3>Domande</h3><dl class="faq">
     <dt>Posso scegliere con chi giocare?</dt><dd>Scrivilo nelle note: l’organizzatore può rimescolare le squadre, ma l’equilibrio viene prima.</dd>
-    <dt>Il mio livello lo vedono gli altri?</dt><dd>No. Gli altri vedono solo il livello medio di ogni squadra.</dd>
+    <dt>Il mio livello lo vedono gli altri?</dt><dd>${m.showLevels?"Sì, nell’albero del torneo.":"No. Gli altri vedono solo il livello medio di ogni squadra."}</dd>
     <dt>E se siamo dispari?</dt><dd>Una squadra avrà un giocatore in più, compensato da compagni un po’ meno forti.</dd>
     <dt>Quanto dura?</dt><dd>Dipende da quanti siamo: guarda la tabella qui sopra. Se è troppo ci si può fermare a fine turno e riprendere un’altra sera.</dd>
     <dt>Dove scarico il gioco?</dt><dd>Nella sezione Installa il gioco trovi il link e la guida dell’organizzatore.</dd>
@@ -1172,11 +1334,15 @@ document.addEventListener("click",e=>{
     "reg-del":async()=>{try{await state.db.doc("players/"+state.myId).delete();delete drafts.reg;toast("Iscrizione ritirata.");}catch(err){toast(errText(err));}},
     "score":()=>saveScore(id),
     "unscore":()=>unscore(id),
+    "kd-open":()=>{state.openKD=state.openKD===id?null:id;render(true);},
+    "kd-save":()=>saveKD(id),
+    "tree-team":()=>{state.treeTeam=state.treeTeam===id?null:id;render(true);},
     "set-save":()=>{const t=String(dv("set","title",M().title)).trim().slice(0,60)||"Torneo COD4";
       const c=dv("set","closeAt",toLocalInput(M().closeAt)); const ca=c?new Date(c).getTime():null;
       const r=clamp(parseInt(dv("set","roundsToWin",M().roundsToWin),10)||6,3,16);
-      saveMeta(m=>{m.title=t;m.closeAt=ca;m.roundsToWin=r;if(ca&&ca>Date.now()&&m.phase==="iscrizioni")m.closed=false;return m;},"Impostazioni salvate.");
-      delete drafts.set?.title;delete drafts.set?.closeAt;delete drafts.set?.roundsToWin;},
+      const sl=!!dv("set","showLevels",!!M().showLevels);
+      saveMeta(m=>{m.showLevels=sl;m.title=t;m.closeAt=ca;m.roundsToWin=r;if(ca&&ca>Date.now()&&m.phase==="iscrizioni")m.closed=false;return m;},"Impostazioni salvate.");
+      delete drafts.set?.title;delete drafts.set?.closeAt;delete drafts.set?.roundsToWin;delete drafts.set?.showLevels;},
     "close-now":()=>saveMeta(m=>{m.closed=true;return m;},"Iscrizioni chiuse."),
     "reopen":()=>saveMeta(m=>{m.closed=false;if(m.closeAt&&m.closeAt<=Date.now())m.closeAt=null;return m;},"Iscrizioni riaperte."),
     "gen":()=>{const ts=+dv("set","teamSize",M().teamSize||0);const plan=teamPlan(state.players.length,ts);if(!plan)return;
