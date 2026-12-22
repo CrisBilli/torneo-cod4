@@ -90,7 +90,7 @@ p{margin:0 0 12px;max-width:72ch}
 form .row{margin:0 0 18px;max-width:560px}
 label.l{display:block;font-weight:600;margin-bottom:6px}
 .hint{display:block;color:var(--muted);font-size:.92rem;margin-top:4px}
-input[type=text],input[type=number],input[type=datetime-local],select,textarea{
+input[type=text],input[type=password],input[type=number],input[type=datetime-local],select,textarea{
   width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:9px 11px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
 .choices{display:grid;gap:6px}
@@ -179,8 +179,6 @@ dialog#lb::backdrop{background:rgba(0,0,0,.82)}
 dialog#lb img{display:block;max-width:96vw;max-height:84vh;object-fit:contain}
 dialog#lb .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;color:#fff}
 dialog#lb .bar button{background:#fff;color:#000;border-color:#fff}
-.pw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pw input{width:180px;padding:6px 9px}
 fieldset.q{border:0;padding:12px 0;margin:0;border-bottom:1px solid var(--line);max-width:560px}
 fieldset.q legend{font-weight:600;padding:0;float:left;width:100%}
 fieldset.q .hint{clear:both;margin:0 0 8px}
@@ -303,7 +301,7 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = "cristianbillimail@gmail.com";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
 
 /* ---------- costanti ---------- */
-const VERSION = "versione 11";
+const VERSION = "versione 13";
 const POOL = ["Backlot","Crash","Crossfire","District","Strike","Vacant","Ambush"];
 const EXP = [
   {l:"Ci gioco poco o niente", s:2},
@@ -546,7 +544,7 @@ function myPlayer(){return state.players.find(p=>p.id===state.myId);}
 let chain=Promise.resolve();
 function errText(e){
   if(e&&e.code==="permission-denied"&&state.fb&&!state.fb.auth.currentUser) return "Firebase non ha riconosciuto questo dispositivo: l’organizzatore deve attivare l’accesso Anonimo su Firebase.";
-  if(e&&e.code==="permission-denied") return `Firebase ha rifiutato il salvataggio (permission-denied). Controlla le regole di Firestore.`;
+  if(e&&e.code==="permission-denied") return `Firebase ha rifiutato il salvataggio (permission-denied). Controlla che le regole di Firestore siano pubblicate e che App Check non sia applicato.`;
   if(e&&e.code==="invalid_argument") return "Non hai il permesso di salvare da qui. Chiedi all’organizzatore di aggiungerti.";
   if(e&&e.code==="quota_exceeded") return "Spazio dati esaurito: l’organizzatore deve eliminare qualche iscrizione.";
   return `Salvataggio non riuscito, riprova tra poco${e&&e.code?` (${e.code})`:""}.`;
@@ -561,11 +559,13 @@ function saveMeta(fn,okMsg){
 }
 
 /* ---------- render ---------- */
-function currentView(){const h=(location.hash||"").slice(1);const v=VIEWS.find(x=>x.id===h&&(!x.owner||state.isOwner));return v?v.id:"iscrizione";}
+// fuori da claude.ai la sezione Organizzatore è sempre raggiungibile: senza accesso mostra il login
+function canSee(v){return !v.owner||state.isOwner||(!state.user&&!!FIREBASE_CONFIG);}
+function currentView(){const h=(location.hash||"").slice(1);const v=VIEWS.find(x=>x.id===h&&canSee(x));return v?v.id:"iscrizione";}
 function renderNav(){
   const cur=currentView(), m=M();
   const counts={iscritti:state.players.length, squadre:m.teams.length||""};
-  $("#nav").innerHTML=VIEWS.filter(v=>!v.owner||state.isOwner).map(v=>
+  $("#nav").innerHTML=VIEWS.filter(canSee).map(v=>
     `<a href="#${v.id}"${v.id===cur?' aria-current="page"':""}>${esc(v.t)}${counts[v.id]?`<span class="n">${counts[v.id]}</span>`:""}</a>`).join("");
 }
 let pendingRender=false;
@@ -575,6 +575,8 @@ function render(force){
   pendingRender=false;
   renderHero(); renderNav();
   const v=currentView();
+  // non cancellare la password già scritta quando arrivano nuovi dati
+  if(!force && v==="organizzatore" && !state.isOwner && $("#pw")?.value) return;
   const fn={"come-funziona":vHow,installazione:vInstall,iscrizione:vReg,iscritti:vList,squadre:vTeams,tabellone:vBracket,regolamento:vRules,organizzatore:vAdmin}[v];
   $("#view").innerHTML=fn();
   renderFoot();
@@ -651,6 +653,7 @@ function vReg(){
   return h;
 }
 async function regSave(){
+  try{await syncIdentity();}catch(e){toast(errText(e));return;}
   const me=myPlayer(),f="reg";
   const nick=String(dv(f,"nick",me?.nick||"")).trim().slice(0,24);
   if(!nick){toast("Scrivi il tuo nickname.");$("#nick")?.focus();return;}
@@ -661,8 +664,12 @@ async function regSave(){
   if(miss.length){toast(`Rispondi anche a: ${miss.map(x=>x.t).join(", ")}.`);return;}
   const data={nick,q,role:dv(f,"role",me?.role||ROLES[3]),mic:!!dv(f,"mic",me?.mic??true),
     note:String(dv(f,"note",me?.note||"")).slice(0,140),photo:validImg(dv(f,"photo",me?.photo||"")),createdAt:me?.createdAt||Date.now(),manual:false};
-  try{await state.db.doc("players/"+state.myId).set(data);delete drafts.reg;toast(me?"Iscrizione aggiornata.":"Sei iscritto. Ci vediamo in partita.");render(true);}
-  catch(e){toast(errText(e));if(e?.code==="invalid_argument"||e?.code==="permission-denied"){state.readOnly=true;render(true);}}
+  const save=()=>state.db.doc("players/"+state.myId).set(data);
+  try{
+    try{await save();}
+    catch(e){if(!state.fb||e?.code!=="permission-denied") throw e; await syncIdentity(true); await save();}
+    delete drafts.reg;toast(me?"Iscrizione aggiornata.":"Sei iscritto. Ci vediamo in partita.");render(true);}
+  catch(e){toast(errText(e));if(!state.fb&&(e?.code==="invalid_argument"||e?.code==="permission-denied")){state.readOnly=true;render(true);}}
 }
 
 /* -- iscritti -- */
@@ -928,9 +935,22 @@ function vInstall(){
 }
 
 /* -- organizzatore -- */
+function vLogin(){
+  let h=`<h2>Organizzatore</h2>`;
+  if(state.noDb) return h+statusNotice();
+  if(!state.fb) return h+`<p class="muted">Caricamento…</p>`;
+  return h+`<p class="lead">Accedi per gestire iscritti, squadre e risultati.</p>
+  <form onsubmit="return false">
+    <div class="row"><label class="l" for="pw">Password</label>
+      <input type="password" id="pw" autocomplete="current-password"></div>
+    <div class="btns"><button type="submit" data-act="login">Entra</button></div>
+  </form>
+  <p class="muted" style="margin-top:18px">Se sei un giocatore non ti serve: per partecipare vai su <a href="#iscrizione" style="color:inherit">Iscrizione</a>.</p>`;
+}
 function vAdmin(){
+  if(!state.isOwner) return vLogin();
   const m=M(), N=state.players.length, plan=teamPlan(N,+dv("set","teamSize",m.teamSize||0)||0);
-  let h=`<h2>Organizzatore</h2><div class="admin">`;
+  let h=`<h2>Organizzatore</h2>${state.fb?`<div class="btns" style="margin-bottom:18px"><span class="muted">Sei entrato come organizzatore.</span><button type="button" class="small ghost" data-act="logout">Esci</button></div>`:""}<div class="admin">`;
   h+=`<section><h3>Impostazioni</h3><form data-form="set" onsubmit="return false">
     <div class="row"><label class="l" for="sTitle">Nome del torneo</label><input type="text" id="sTitle" name="title" maxlength="60" value="${esc(dv("set","title",m.title||""))}"></div>
     <div class="row"><label class="l" for="sClose">Chiusura iscrizioni</label><input type="datetime-local" id="sClose" name="closeAt" value="${esc(dv("set","closeAt",toLocalInput(m.closeAt)))}">
@@ -1035,15 +1055,10 @@ function vHow(){
   return h;
 }
 
-/* -- piè di pagina e accesso organizzatore (solo fuori da claude.ai) -- */
+/* -- piè di pagina e accesso organizzatore -- */
 function renderFoot(){
   const f=$("#foot"); if(!f) return;
-  if(!state.fb){f.innerHTML=`<span>Torneo COD4, Cerca e distruggi</span><span class="muted" style="margin-left:auto">${VERSION}</span>`;return;}
-  if(state.isOwner){f.innerHTML=`<span>Sei entrato come organizzatore.</span><button class="small ghost" data-act="logout">Esci</button><span class="muted" style="margin-left:auto">${VERSION}</span>`;return;}
-  if(f.querySelector("#pw")) return;
-  f.innerHTML=`<form class="pw" onsubmit="return false"><label for="pw">Area organizzatore</label>
-    <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
-    <button type="submit" class="small" data-act="login">Entra</button></form><span class="muted" style="margin-left:auto">${VERSION}</span>`;
+  f.innerHTML=`<span>Torneo COD4, Cerca e distruggi</span><span class="muted" style="margin-left:auto">${VERSION}</span>`;
 }
 async function adminLogin(){
   if(!state.fb){return;}
@@ -1064,6 +1079,21 @@ async function adminLogin(){
 }
 async function adminLogout(){if(state.fb){await state.fb.auth.signOut();location.reload();}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function setIdentity(u){
+  state.myId=u?u.uid:null;
+  state.isOwner=!!(ADMIN_EMAIL&&u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+}
+/* riallinea l'identità a quella che Firebase usa davvero; con force rinnova anche l'accesso */
+async function syncIdentity(force){
+  if(!state.fb) return;
+  const auth=state.fb.auth;
+  if(force&&auth.currentUser){
+    try{await auth.currentUser.getIdToken(true);}
+    catch(e){if(e&&e.code==="auth/network-request-failed") throw e; await auth.signOut();}
+  }
+  if(!auth.currentUser) await auth.signInAnonymously();
+  setIdentity(auth.currentUser);
+}
 async function initFirebase(){
   const base="https://www.gstatic.com/firebasejs/10.12.2/";
   await loadScript(base+"firebase-app-compat.js");
@@ -1074,8 +1104,9 @@ async function initFirebase(){
   let u=await new Promise(res=>{const off=auth.onAuthStateChanged(x=>{off();res(x);});});
   if(!u){try{u=(await auth.signInAnonymously()).user;}catch(e){u=null;state.authErr=(e&&e.code)||String(e);}}
   state.fb={auth};
-  state.myId=u?u.uid:null;
-  state.isOwner=!!(ADMIN_EMAIL&&u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+  setIdentity(u);
+  // l'utente può cambiare mentre la pagina è aperta (es. accesso o uscita in un'altra scheda)
+  auth.onAuthStateChanged(x=>{if(x&&x.uid!==state.myId){setIdentity(x);render();}});
   return firebase.firestore();
 }
 
