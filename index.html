@@ -239,6 +239,12 @@ fieldset.q .hint{clear:both;margin:0 0 8px}
 .maps.danger{color:var(--signal);font-weight:600}
 ol.podium{margin:10px 0 0;padding-left:22px}
 a.dl{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:12px 22px;border-radius:2px;font-size:1.1rem}
+.files{list-style:none;padding:0;margin:0 0 8px;max-width:72ch}
+.files li{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.files li:last-child{border-bottom:1px solid var(--line)}
+.files a{font-weight:700;color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+.files span{color:var(--muted)}
+.frow{border-left:4px solid var(--olive);background:var(--surface2);padding:12px 14px;margin:0 0 12px;max-width:560px;display:grid;gap:8px}
 a.dl:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .guide{max-width:72ch;margin-top:18px}
 .guide ol,.guide ul{padding-left:22px}
@@ -343,7 +349,7 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = "cristianbillimail@gmail.com";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
 
 /* ---------- costanti ---------- */
-const VERSION = "versione 14";
+const VERSION = "versione 15";
 const POOL = ["Backlot","Crash","Crossfire","District","Strike","Vacant","Ambush"];
 const EXP = [
   {l:"Ci gioco poco o niente", s:2},
@@ -1075,17 +1081,32 @@ function renderGuide(text){
   }
   flushP();flushL();return h;
 }
+function instFiles(){const f=M().install?.files;return Array.isArray(f)?f:[];}
+/* righe dei file aggiuntivi come sono adesso nel modulo, bozze comprese */
+function instRows(){
+  const f=instFiles(), n=+dv("inst","n",f.length);
+  return Array.from({length:n},(_,i)=>{const g=k=>String(dv("inst","f"+i+k,f[i]?.[k]??""));return {label:g("label"),url:g("url"),note:g("note")};});
+}
+function setInstRows(rows){setDraft("inst","n",rows.length);rows.forEach((x,i)=>["label","url","note"].forEach(k=>setDraft("inst","f"+i+k,x[k])));render(true);}
 function vInstall(){
   const inst=M().install||{};
   let h=`<h2>Installa il gioco</h2>`+statusNotice();
   const ok=typeof inst.url==="string"&&/^https:\/\//i.test(inst.url);
   if(ok) h+=`<p><a class="dl" href="${esc(inst.url)}" target="_blank" rel="noopener noreferrer">${esc(inst.label||"Scarica il gioco")}</a></p>`;
-  else h+=`<p class="lead">Il link per scaricare il gioco non è ancora pronto. Torna a controllare più avanti.</p>`;
+  else if(!instFiles().length) h+=`<p class="lead">Il link per scaricare il gioco non è ancora pronto. Torna a controllare più avanti.</p>`;
+  const files=instFiles().filter(f=>/^https:\/\//i.test(f.url||""));
+  if(files.length) h+=`<h3>${ok?"Altri file":"File da scaricare"}</h3><ul class="files">${files.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.label||f.url)}</a>${f.note?`<span>${esc(f.note)}</span>`:""}</li>`).join("")}</ul>`;
   h+= inst.guide ? `<div class="guide">${renderGuide(inst.guide)}</div>` : `<p class="muted">Qui comparirà la guida passo passo per installare e configurare il gioco.</p>`;
   if(state.isOwner){
     h+=`<div class="admin"><section><h3>Modifica questa pagina</h3><form data-form="inst" onsubmit="return false">
-      <div class="row"><label class="l" for="iUrl">Link per scaricare il gioco</label><input type="text" id="iUrl" name="url" inputmode="url" placeholder="https://…" value="${esc(dv("inst","url",inst.url||""))}"><span class="hint">Deve iniziare con https://</span></div>
+      <div class="row"><label class="l" for="iUrl">Link principale: il gioco</label><input type="text" id="iUrl" name="url" inputmode="url" placeholder="https://…" value="${esc(dv("inst","url",inst.url||""))}"><span class="hint">Deve iniziare con https://</span></div>
       <div class="row"><label class="l" for="iLabel">Testo del pulsante</label><input type="text" id="iLabel" name="label" maxlength="60" placeholder="Scarica il gioco" value="${esc(dv("inst","label",inst.label||""))}"></div>
+      <h3>Altri file</h3><p class="muted">Aggiornamenti, mod, mappe: compaiono in elenco sotto il pulsante, nell’ordine in cui li metti qui.</p>
+      ${instRows().map((x,i)=>`<div class="frow"><input type="text" name="f${i}label" maxlength="60" aria-label="Nome del file ${i+1}" placeholder="Nome, es. CoD4x" value="${esc(x.label)}">
+        <input type="text" name="f${i}url" inputmode="url" aria-label="Link del file ${i+1}" placeholder="https://…" value="${esc(x.url)}">
+        <input type="text" name="f${i}note" maxlength="140" aria-label="Nota sul file ${i+1}" placeholder="Nota, es. da installare dopo il gioco" value="${esc(x.note)}">
+        <div class="btns"><button type="button" class="small warn" data-act="file-del" data-id="${i}">Togli</button></div></div>`).join("")}
+      <div class="btns" style="margin-bottom:22px"><button type="button" class="ghost" data-act="file-add">Aggiungi un file</button></div>
       <div class="row" style="max-width:720px"><label class="l" for="iGuide">Guida all’installazione</label><textarea id="iGuide" name="guide" rows="16" maxlength="20000">${esc(dv("inst","guide",inst.guide||""))}</textarea>
       <span class="hint">Una riga vuota separa i paragrafi. “# Titolo” per un titolo, “- ” per un elenco puntato, “1. ” per i passaggi numerati. I link https:// diventano cliccabili.</span></div>
       <div class="btns"><button type="button" data-act="inst-save">Salva pagina</button></div></form></section></div>`;
@@ -1151,7 +1172,7 @@ function vAdmin(){
   h+=`<section><h3>Montepremi</h3><p class="muted">Totale ${fmtEur(prizeTotal())}. Questi sono gli importi con il terzo posto premiato. ${prizeRuleText()} Adesso: ${effPrizes().slice(0,paidPlaces()).map((v,i)=>`${i+1}ª ${fmtEur(v)}`).join(", ")}.</p><form data-form="prize" onsubmit="return false"><div class="btns">`+
     ["1ª","2ª","3ª"].map((l,i)=>`<label style="display:flex;gap:6px;align-items:center">${l} <input type="number" min="0" step="5" name="p${i}" style="width:90px" value="${esc(dv("prize","p"+i,pz[i]))}"> €</label>`).join("")+
     `<button type="button" data-act="prize-save">Salva montepremi</button></div></form></section>`;
-  h+=`<section><h3>Installazione del gioco</h3><p>Il link per scaricare il gioco e la guida si modificano direttamente nella pagina <a href="#installazione">Installa il gioco</a>.</p></section>`;
+  h+=`<section><h3>Installazione del gioco</h3><p>I link da scaricare e la guida si modificano direttamente nella pagina <a href="#installazione">Installa il gioco</a>.</p></section>`;
   if(state.fb) h+=`<section><h3>Come far iscrivere gli amici</h3><ol class="steps">
     <li>Fissa la chiusura delle iscrizioni qui sopra.</li>
     <li>Manda a tutti il link di questa pagina: chiunque lo apra può iscriversi, senza account.</li>
@@ -1354,9 +1375,14 @@ document.addEventListener("click",e=>{
     "prize-save":()=>{const v=[0,1,2].map(i=>{const n=parseFloat(String(dv("prize","p"+i,prizes()[i])).replace(",","."));return isFinite(n)&&n>=0?Math.round(n*100)/100:null;});
       if(v.includes(null)){toast("Inserisci importi validi.");return;}
       delete drafts.prize;saveMeta(m=>{m.prizes=v;return m;},`Montepremi salvato: ${fmtEur(v[0]+v[1]+v[2])}.`);},
+    "file-add":()=>{const f=instRows();if(f.length>=20){toast("Massimo 20 file.");return;}setInstRows([...f,{label:"",url:"",note:""}]);$(`[name="f${f.length}label"]`)?.focus();},
+    "file-del":()=>setInstRows(instRows().filter((_,i)=>i!==+id)),
     "inst-save":()=>{const inst=M().install||{};const url=String(dv("inst","url",inst.url||"")).trim();
       if(url&&!/^https:\/\//i.test(url)){toast("Il link deve iniziare con https://");return;}
-      const data={url,label:String(dv("inst","label",inst.label||"")).trim().slice(0,60),guide:String(dv("inst","guide",inst.guide||"")).slice(0,20000)};
+      const files=instRows().map(x=>({label:x.label.trim().slice(0,60),url:x.url.trim(),note:x.note.trim().slice(0,140)})).filter(x=>x.label||x.url||x.note);
+      const bad=files.findIndex(x=>!/^https:\/\/\S+$/i.test(x.url));
+      if(bad>=0){toast(`Controlla il link di “${files[bad].label||"file "+(bad+1)}”: deve iniziare con https://`);return;}
+      const data={files,url,label:String(dv("inst","label",inst.label||"")).trim().slice(0,60),guide:String(dv("inst","guide",inst.guide||"")).slice(0,20000)};
       delete drafts.inst;saveMeta(m=>{m.install=data;return m;},"Pagina di installazione salvata.");},
     "open-prof":()=>{state.openProfile=state.openProfile===id?null:id;render(true);},
     "prof-save":()=>{const form="adm-"+id;const cur=M().ratings?.[id];const q=readQ(form,(cur&&typeof cur==="object")?cur:{});
