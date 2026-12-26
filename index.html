@@ -134,6 +134,7 @@ td input[type=number]{width:72px;padding:5px 7px}
 .next{background:var(--ink);color:var(--bg);padding:16px 18px;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
 .next .vs{font-family:"Black Ops One",sans-serif;font-size:1.5rem}
 .next .meta{opacity:.75}
+.next .act{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}.next .act a.room{margin-left:0}.next .go{margin-left:auto;align-self:center;background:var(--bg);color:var(--ink)}.stage{margin-top:4px}
 .next a.room{margin-left:auto;align-self:center;border:0;background:var(--bg);color:var(--ink);padding:10px 18px;text-decoration:none}
 .champ{border:3px solid var(--signal);padding:18px 20px;margin:0 0 26px}
 .champ .name{font-family:"Black Ops One",sans-serif;font-size:2.2rem;color:var(--signal);line-height:1.1}
@@ -359,7 +360,7 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = "cristianbillimail@gmail.com";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
 
 /* ---------- costanti ---------- */
-const VERSION = "versione 17";
+const VERSION = "versione 18";
 /* il gioco: indirizzo e numeri uguali a quelli del server di MpepataDeCodz */
 const GIOCO = "https://193-106-249-57.sslip.io/";
 const WIN = 4;        // turni per vincere una partita
@@ -623,7 +624,7 @@ function saveMeta(fn,okMsg){
 /* ---------- render ---------- */
 // fuori da claude.ai la sezione Organizzatore è sempre raggiungibile: senza accesso mostra il login
 function canSee(v){return !v.owner||state.isOwner||(!state.user&&!!FIREBASE_CONFIG);}
-function currentView(){const h=(location.hash||"").slice(1);const v=VIEWS.find(x=>x.id===h&&canSee(x));return v?v.id:"iscrizione";}
+function currentView(){const h=(location.hash||"").slice(1);const v=VIEWS.find(x=>x.id===h&&canSee(x));return v?v.id:M().phase==="torneo"?"tabellone":"iscrizione";}
 function renderNav(){
   const cur=currentView(), m=M();
   const counts={iscritti:state.players.length, squadre:m.teams.length||""};
@@ -641,7 +642,7 @@ function render(force){
   if(!force && v==="organizzatore" && !state.isOwner && $("#pw")?.value) return;
   const fn={"come-funziona":vHow,installazione:vInstall,iscrizione:vReg,iscritti:vList,squadre:vTeams,tabellone:vBracket,pronostici:vBets,regolamento:vRules,organizzatore:vAdmin}[v];
   const oldTree=$("#tree"), sx=oldTree?oldTree.scrollLeft:null;
-  $("#view").innerHTML=fn();
+  $("#view").innerHTML=stageBar(v)+fn();
   const tree=$("#tree"); if(tree) tree.scrollLeft=sx!=null?sx:(M().phase==="torneo"&&!M().finished?(M().rounds.length-1)*310:0);
   renderFoot();
   syncRanges();
@@ -672,6 +673,17 @@ setInterval(()=>{renderHero();const o=regOpen();if(wasOpen!==null&&o!==wasOpen)r
 
 function syncRanges(){document.querySelectorAll("input[type=range]").forEach(r=>{const o=r.parentElement.querySelector("output");if(o)o.textContent=r.value;});}
 
+/* in cima a ogni sezione: a che punto è il torneo e cosa si può fare adesso */
+function stageBar(v){
+  const m=M();
+  if(m.phase==="squadre") return state.isOwner
+    ?`<div class="next stage"><span class="vs">Il torneo non è ancora avviato</span><span class="meta">Le squadre ci sono. Link delle partite e pronostici compaiono quando lo avvii.</span><button type="button" class="go" data-act="start" data-confirm>Avvia torneo</button></div>`
+    :`<div class="next stage"><span class="vs">Le squadre sono pronte</span><span class="meta">Link delle partite e pronostici compaiono qui appena l’organizzatore avvia il torneo.</span></div>`;
+  if(m.phase!=="torneo"||m.finished||v==="tabellone") return "";
+  const nx=nextMatch(); if(!nx) return "";
+  const x=nx.m,k=!betLocked(x)&&inTeam(state.myId)&&!plays(x,state.myId);
+  return `<div class="next stage"><span>Si gioca ora</span><span class="vs">${esc(teamName(nx.a))} contro ${esc(teamName(nx.b))}</span><span class="act"><a class="room" href="${esc(linkStanza(x))}" target="_blank" rel="noopener noreferrer">Entra nella stanza ${esc(stanza(x))}</a>${v==="pronostici"?"":`<a class="room" href="#pronostici">${k?"Fai il pronostico":"Vedi i pronostici"}</a>`}<a class="room" href="#tabellone">Tutte le partite</a></span></div>`;
+}
 function statusNotice(){
   if(state.authErr) return `<div class="notice">Firebase non ha permesso l’accesso anonimo (${esc(state.authErr)}), quindi le iscrizioni non si possono salvare. L’organizzatore deve attivare <strong>Anonimo</strong> in Authentication → Metodo di accesso.</div>`;
   if(state.noDb) return `<div class="notice">La pagina non è ancora collegata al database, quindi le iscrizioni non si salvano. L’organizzatore deve completare la configurazione descritta in LEGGIMI.md.</div>`;
