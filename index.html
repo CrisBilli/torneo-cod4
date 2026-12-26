@@ -134,6 +134,7 @@ td input[type=number]{width:72px;padding:5px 7px}
 .next{background:var(--ink);color:var(--bg);padding:16px 18px;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
 .next .vs{font-family:"Black Ops One",sans-serif;font-size:1.5rem}
 .next .meta{opacity:.75}
+.next a.room{margin-left:auto;align-self:center;border:0;background:var(--bg);color:var(--ink);padding:10px 18px;text-decoration:none}
 .champ{border:3px solid var(--signal);padding:18px 20px;margin:0 0 26px}
 .champ .name{font-family:"Black Ops One",sans-serif;font-size:2.2rem;color:var(--signal);line-height:1.1}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-items:start}
@@ -358,7 +359,7 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = "cristianbillimail@gmail.com";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
 
 /* ---------- costanti ---------- */
-const VERSION = "versione 16";
+const VERSION = "versione 17";
 /* il gioco: indirizzo e numeri uguali a quelli del server di MpepataDeCodz */
 const GIOCO = "https://193-106-249-57.sslip.io/";
 const WIN = 4;        // turni per vincere una partita
@@ -1003,7 +1004,10 @@ function bracketCore(m){
   let h="";
   const pod=podium(), nx=nextMatch();
   if(pod) h+=podiumBlock(pod);
-  else if(nx) h+=`<div class="next"><span>${state.previewMode?"Prima partita":"Si gioca ora"}</span><span class="vs">${esc(teamName(nx.a))} contro ${esc(teamName(nx.b))}</span><span class="meta">Turno ${nx.m.round}, ${nx.m.bo>1?`al meglio di ${nx.m.bo}`:"partita secca"}</span></div>`;
+  else if(nx) h+=`<div class="next"><span>${state.previewMode?"Prima partita":"Si gioca ora"}</span><span class="vs">${esc(teamName(nx.a))} contro ${esc(teamName(nx.b))}</span><span class="meta">Turno ${nx.m.round}, ${nx.m.bo>1?`al meglio di ${nx.m.bo}`:"partita secca"}</span>${state.previewMode?"":`<a class="room" href="${esc(linkStanza(nx.m))}" target="_blank" rel="noopener noreferrer">Entra nella stanza ${esc(stanza(nx.m))}</a>`}</div>`;
+  /* le partite da giocare stanno in cima, con link, pronostici e risultato: sotto restano quelle finite */
+  const aperte=state.previewMode?[]:m.matches.filter(x=>!x.done);
+  if(aperte.length) h+=`<h3>Da giocare</h3><div class="rounds">${aperte.map(x=>matchCard(x,nx&&nx.m.id===x.id)).join("")}</div>`;
 
   h+=treeBlock(m);
   if(!state.previewMode||m.finished) h+=awardsBlock(m);
@@ -1013,10 +1017,11 @@ function bracketCore(m){
     `</tbody></table></div><p class="hint">I turni di gioco si contano solo nelle partite secche. A parità di eliminazione contano meno sconfitte, più vittorie, poi la differenza tra turni vinti e persi.</p>`;
 
   for(let k=m.rounds.length-1;k>=0;k--){
-    const r=m.rounds[k];
+    const r=m.rounds[k],fatte=m.matches.filter(x=>x.round===r.n&&!aperte.includes(x));
+    if(!fatte.length&&!(r.byes&&r.byes.length)) continue;
     h+=`<h3>Turno ${r.n}${k===m.rounds.length-1&&!m.finished?" (in corso)":""}</h3>`;
     if(r.byes&&r.byes.length) h+=`<p class="muted">Riposa: ${esc(r.byes.map(teamName).join(", "))}. Nessuna vita persa.</p>`;
-    h+=`<div class="rounds">${m.matches.filter(x=>x.round===r.n).map(x=>matchCard(x,nx&&nx.m.id===x.id)).join("")}</div>`;
+    h+=`<div class="rounds">${fatte.map(x=>matchCard(x,nx&&nx.m.id===x.id)).join("")}</div>`;
   }
   if(state.previewMode) return h;
   if(state.isOwner) h+=`<p class="muted" style="margin-top:18px">BO1: inserisci i turni vinti (es. ${WIN}-2). Al meglio di 3: inserisci le partite vinte (es. 2-1). Prima di far partire una partita premi Chiudi pronostici: poi nessuno può più votare. Se te lo scordi, si chiudono quando salvi il risultato. Il turno successivo si crea da solo quando tutte le partite del turno hanno un risultato. Carica sempre la foto del tabellone di fine partita.</p>`;
