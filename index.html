@@ -360,7 +360,7 @@ const FIREBASE_CONFIG = {
 const ADMIN_EMAIL = "cristianbillimail@gmail.com";         // l'email dell'account organizzatore creato in Firebase (vedi LEGGIMI.md)
 
 /* ---------- costanti ---------- */
-const VERSION = "versione 18";
+const VERSION = "versione 20";
 /* il gioco: indirizzo e numeri uguali a quelli del server di MpepataDeCodz */
 const GIOCO = "https://193-106-249-57.sslip.io/";
 const WIN = 4;        // turni per vincere una partita
@@ -642,7 +642,7 @@ function render(force){
   if(!force && v==="organizzatore" && !state.isOwner && $("#pw")?.value) return;
   const fn={"come-funziona":vHow,installazione:vInstall,iscrizione:vReg,iscritti:vList,squadre:vTeams,tabellone:vBracket,pronostici:vBets,regolamento:vRules,organizzatore:vAdmin}[v];
   const oldTree=$("#tree"), sx=oldTree?oldTree.scrollLeft:null;
-  $("#view").innerHTML=stageBar(v)+fn();
+  $("#view").innerHTML=stageBar(v)+richiesteBox()+fn();
   const tree=$("#tree"); if(tree) tree.scrollLeft=sx!=null?sx:(M().phase==="torneo"&&!M().finished?(M().rounds.length-1)*310:0);
   renderFoot();
   syncRanges();
@@ -681,7 +681,7 @@ function stageBar(v){
     :`<div class="next stage"><span class="vs">Le squadre sono pronte</span><span class="meta">Link delle partite e pronostici compaiono qui appena l’organizzatore avvia il torneo.</span></div>`;
   if(m.phase!=="torneo"||m.finished||v==="tabellone") return "";
   const nx=nextMatch(); if(!nx) return "";
-  const x=nx.m,k=!betLocked(x)&&inTeam(state.myId)&&!plays(x,state.myId);
+  const x=nx.m,k=!betLocked(x)&&inTeam(votante())&&!plays(x,votante());
   return `<div class="next stage"><span>Si gioca ora</span><span class="vs">${esc(teamName(nx.a))} contro ${esc(teamName(nx.b))}</span><span class="act"><a class="room" href="${esc(linkStanza(x))}" target="_blank" rel="noopener noreferrer">Entra nella stanza ${esc(stanza(x))}</a>${v==="pronostici"?"":`<a class="room" href="#pronostici">${k?"Fai il pronostico":"Vedi i pronostici"}</a>`}<a class="room" href="#tabellone">Tutte le partite</a></span></div>`;
 }
 function statusNotice(){
@@ -776,7 +776,7 @@ function vTeams(){
     const plan=teamPlan(state.players.length,+m.teamSize||0);
     return h+`<p class="lead">Le squadre si formano alla chiusura delle iscrizioni.</p><p>Con gli iscritti di adesso verrebbero ${esc(planText(plan))}. Ogni squadra avrà più o meno lo stesso livello medio: forti e meno forti vengono mescolati.</p>`;
   }
-  const mine=m.teams.find(t=>t.players.some(p=>p.id===state.myId));
+  const mine=m.teams.find(t=>t.players.some(p=>p.id===votante()));
   if(mine) h+=`<div class="notice ok">Giochi con la squadra <strong>${esc(mine.name)}</strong>.</div>`;
   if(state.isOwner) h+=`<p class="muted">Puoi cambiare il nome di ogni squadra scrivendolo qui sotto, poi premi Salva nomi. Si può fare anche a torneo iniziato.</p>`;
   h+=`<div class="teams">`+m.teams.map(t=>`<div class="team">${state.isOwner
@@ -874,7 +874,7 @@ function awardsBlock(m){
   return `<h3>Premi individuali${m.finished?"":" (provvisori)"}</h3><div class="awards">`+
     (k.v>0?card("Premio Killer",k,`${k.v} kill`):"")+(d.v>0?card("Più morto",d,`${d.v} ${d.v===1?"morte":"morti"}`):"")+(r.v>0?card("Miglior rapporto",r,`${num(r.v)} kill per morte`):"")+`</div>
     <div class="scroll"><table><thead><tr><th class="num">#</th><th>Giocatore</th><th>Squadra</th>${lv?`<th class="num">Valore</th>`:""}<th class="num">Partite</th><th class="num">Kill</th><th class="num">Morti</th><th class="num">K/M</th><th class="num">Kill a partita</th></tr></thead><tbody>`+
-    ps.map((p,i)=>{const l=playerLevel(p.id);return `<tr${p.id===state.myId?' class="me"':""}><td class="num">${i+1}</td><td>${avatarOf(p.id,p.nick)}${esc(p.nick)}</td><td>${esc(p.team)}</td>${lv?`<td class="num">${l==null?"–":l.toFixed(1)}</td>`:""}<td class="num">${p.g}</td><td class="num"><strong>${p.k}</strong></td><td class="num">${p.d}</td><td class="num">${num(kdRatio(p.k,p.d))}</td><td class="num">${(p.k/p.g).toLocaleString("it-IT",{maximumFractionDigits:1})}</td></tr>`;}).join("")+
+    ps.map((p,i)=>{const l=playerLevel(p.id);return `<tr${p.id===votante()?' class="me"':""}><td class="num">${i+1}</td><td>${avatarOf(p.id,p.nick)}${esc(p.nick)}</td><td>${esc(p.team)}</td>${lv?`<td class="num">${l==null?"–":l.toFixed(1)}</td>`:""}<td class="num">${p.g}</td><td class="num"><strong>${p.k}</strong></td><td class="num">${p.d}</td><td class="num">${num(kdRatio(p.k,p.d))}</td><td class="num">${(p.k/p.g).toLocaleString("it-IT",{maximumFractionDigits:1})}</td></tr>`;}).join("")+
     `</tbody></table></div>`;
 }
 function kdEditor(x){
@@ -1116,11 +1116,39 @@ function vRules(){
 function betKey(x,m=M()){return [m.runId||"t",x.id,x.a,x.b].join("-");}
 function betValue(){const v=+M().betValue;return isFinite(v)&&v>=0?v:1;}
 function betCap(){const v=+M().betCap;return isFinite(v)&&v>0?v:0;}
+/* l'organizzatore entra con un accesso suo, diverso da quello con cui si è iscritto: qui dice chi è tra i giocatori */
+function votante(){if(!state.isOwner) return chi(state.myId);let v="";if(state.isOwner&&!inTeam(state.myId))try{v=localStorage.getItem("cod4-io")||"";}catch{}return v&&inTeam(v)?v:state.myId;}
+function chiSono(){
+  if(inTeam(state.myId)||!state.isOwner&&inTeam(votante())) return "";
+  const nomi=scelto=>M().teams.flatMap(t=>t.players.map(p=>({id:p.id,n:nickOf(p.id),t:t.name}))).sort((a,b)=>a.n.localeCompare(b.n)).map(p=>`<option value="${esc(p.id)}"${p.id===scelto?" selected":""}>${esc(p.n)}, ${esc(p.t)}</option>`).join("");
+  if(!state.isOwner){
+    const c=(state.claims||[]).find(z=>z.id===state.myId);
+    return `<div class="notice">${c?`Hai detto di essere <strong>${esc(nickOf(c.alias))}</strong>: manca la conferma dell’organizzatore, scrivigli. Poi potrai votare da qui.`:"<strong>Non ti riconosco su questo browser.</strong> Se giochi il torneo, scegli il tuo nome: l’organizzatore conferma e poi puoi votare anche da qui."}<div class="btns" style="margin-top:10px"><select id="claimSel" aria-label="Il tuo nome" style="max-width:280px"><option value="">Scegli il tuo nome</option>${nomi(c?.alias)}</select><button type="button" class="small" data-act="claim">${c?"Cambia nome":"Sono io"}</button></div></div>`;
+  }
+  const v=votante(),ok=inTeam(v),L=M().teams.flatMap(t=>t.players.map(p=>({id:p.id,n:nickOf(p.id),t:t.name}))).sort((a,b)=>a.n.localeCompare(b.n));
+  return `<div class="notice"><label class="l" for="ioSel">${ok?"Voti come":"Sei entrato come organizzatore: chi sei tra i giocatori?"}</label><select id="ioSel" style="max-width:320px"><option value="">Scegli il tuo nome</option>${L.map(p=>`<option value="${esc(p.id)}"${ok&&p.id===v?" selected":""}>${esc(p.n)}, ${esc(p.t)}</option>`).join("")}</select></div>`;
+}
+document.addEventListener("change",e=>{if(e.target.id!=="ioSel")return;try{localStorage.setItem("cod4-io",e.target.value);}catch{}render(true);});
 function betLocked(x,m=M()){return x.done||(m.betLock||[]).includes(betKey(x,m));}
 function lockBets(m,x,on){const k=betKey(x,m),l=(m.betLock||[]).filter(v=>v!==k);if(on)l.push(k);m.betLock=l;}
 function plays(x,pid){return [x.a,x.b].some(t=>teamById(t)?.players.some(p=>p.id===pid));}
 /* voti validi: di un iscritto che non gioca quella partita */
-function betsOf(x){const k=betKey(x);return state.bets.filter(b=>b.key===k&&(b.pick===x.a||b.pick===x.b)&&!plays(x,b.uid)&&inTeam(b.uid));}
+function betsOf(x){
+  const k=betKey(x),o={};
+  state.bets.filter(b=>b.key===k&&(b.pick===x.a||b.pick===x.b)).forEach(b=>{const uid=chi(b.uid);if(plays(x,uid)||!inTeam(uid))return;if(!o[uid]||(b.at||0)>=(o[uid].at||0))o[uid]=Object.assign({},b,{uid});});
+  return Object.values(o);
+}
+/* un giocatore può entrare da più browser: l'organizzatore conferma chi è, e il collegamento resta salvato */
+function chi(uid){const l=M().links||{};return !inTeam(uid)&&l[uid]?l[uid]:uid;}
+function richieste(){return (state.claims||[]).filter(c=>(M().links||{})[c.id]!==c.alias&&inTeam(c.alias));}
+function richiesteBox(){
+  if(!state.isOwner) return "";
+  return richieste().map(c=>`<div class="notice"><strong>${esc(nickOf(c.alias))}</strong> è entrato da un altro browser${c.at?`, ${esc(fmtDate(c.at))}`:""}. È davvero lui? <div class="btns" style="margin-top:8px"><button type="button" class="small" data-act="link-ok" data-id="${esc(c.id)}">Sì, collegalo</button><button type="button" class="small ghost" data-act="link-no" data-id="${esc(c.id)}">No</button></div></div>`).join("");
+}
+async function chiedi(pid){
+  if(!inTeam(pid)){toast("Scegli prima il tuo nome.");return;}
+  try{await state.db.doc("players/"+state.myId).set({nick:"? "+String(nickOf(pid)).slice(0,20),alias:pid,at:Date.now()});toast("Richiesta inviata. L’organizzatore deve confermare.");render(true);}catch(e){toast(errText(e));}
+}
 function inTeam(pid){return M().teams.some(t=>t.players.some(p=>p.id===pid));}
 function nickOf(pid){return state.players.find(p=>p.id===pid)?.nick||"?";}
 function betTable(){
@@ -1130,12 +1158,12 @@ function betTable(){
   return {rows:Object.values(o).map(r=>({...r,eur:Math.floor(r.ok*each*100+1e-6)/100})).sort((a,b)=>b.ok-a.ok||a.n-b.n||nickOf(a.id).localeCompare(nickOf(b.id))),right,each,capped:each<v};
 }
 function betBox(x){
-  const L=betsOf(x), lock=betLocked(x), mine=L.find(b=>b.uid===state.myId), r=result(x);
+  const L=betsOf(x), lock=betLocked(x), io=votante(), mine=L.find(b=>b.uid===io), r=result(x);
   const names=t=>L.filter(b=>b.pick===t).map(b=>nickOf(b.uid)).join(", ")||"nessuno";
   let h=`<div class="bet">`;
   if(!lock){
-    if(!inTeam(state.myId)) h+=`<span class="who">Può votare solo chi gioca il torneo.</span>`;
-    else if(plays(x,state.myId)) h+=`<span class="who">Giochi questa partita, quindi non puoi fare il pronostico.</span>`;
+    if(!inTeam(io)) h+=`<span class="who">${state.isOwner?`Per votare scegli il tuo nome in cima a <a href="#pronostici" style="color:inherit">Pronostici</a>.`:`Può votare solo chi gioca il torneo. Sei un giocatore? Scegli il tuo nome in cima a <a href="#pronostici" style="color:inherit">Pronostici</a>.`}</span>`;
+    else if(plays(x,io)) h+=`<span class="who">Giochi questa partita, quindi non puoi fare il pronostico.</span>`;
     else h+=`<span>Chi vince? Se indovini vale ${fmtEur(betValue())}.</span><div class="row2">${[x.a,x.b].map(t=>`<button type="button" class="pick" data-act="bet" data-id="${esc(x.id)}" data-team="${esc(t)}" aria-pressed="${mine?.pick===t}">${esc(teamName(t))}</button>`).join("")}</div>${mine?`<span class="who">Hai scelto ${esc(teamName(mine.pick))}. Puoi cambiare finché la partita non inizia.</span>`:""}`;
     h+=`<span class="who">${L.length===1?"1 pronostico":L.length+" pronostici"} finora. Le scelte si vedono quando si chiude.</span>`;
   }else{
@@ -1144,19 +1172,19 @@ function betBox(x){
   }
   if(state.isOwner&&!x.done){
     h+=`<div class="btns"><button type="button" class="small${lock?" ghost":""}" data-act="bet-lock" data-id="${esc(x.id)}">${lock?"Riapri pronostici":"Chiudi pronostici, si gioca"}</button></div>`;
-    const man=state.players.filter(p=>p.manual&&inTeam(p.id)&&!plays(x,p.id));
-    if(man.length) h+=`<details><summary class="who">Vota per chi hai aggiunto a mano</summary>${man.map(p=>{const v=L.find(b=>b.uid===p.id)?.pick;return `<div class="btns" style="margin-top:6px"><span>${esc(p.nick)}</span>${[x.a,x.b].map(t=>`<button type="button" class="small pick" data-act="bet" data-id="${esc(x.id)}" data-team="${esc(t)}" data-uid="${esc(p.id)}" aria-pressed="${v===t}">${esc(teamName(t))}</button>`).join("")}</div>`;}).join("")}</details>`;
+    const man=state.players.filter(p=>p.id!==io&&inTeam(p.id)&&!plays(x,p.id));
+    if(man.length) h+=`<details><summary class="who">Inserisci il voto di un altro</summary>${man.map(p=>{const w=L.find(b=>b.uid===p.id),v=p.manual?w?.pick:null;return `<div class="btns" style="margin-top:6px"><span>${esc(p.nick)}${w&&!p.manual?' <span class="who">(ha già votato)</span>':""}</span>${[x.a,x.b].map(t=>`<button type="button" class="small pick" data-act="bet" data-id="${esc(x.id)}" data-team="${esc(t)}" data-uid="${esc(p.id)}" aria-pressed="${v===t}">${esc(teamName(t))}</button>`).join("")}</div>`;}).join("")}</details>`;
   }
   return h+`</div>`;
 }
 async function placeBet(id,team,uid){
   const x=M().matches.find(z=>z.id===id); if(!x) return;
-  const who=uid&&state.isOwner?uid:state.myId;
+  const who=uid&&state.isOwner?uid:votante();
   if(betLocked(x)&&!state.isOwner){toast("Pronostici chiusi per questa partita.");return;}
   if(!inTeam(who)){toast("Può votare solo chi gioca il torneo.");return;}
   if(plays(x,who)){toast("Chi gioca la partita non può fare il pronostico.");return;}
   const key=betKey(x);
-  try{await state.db.doc("bets/"+key+"_"+who).set({uid:who,key,pick:team,at:Date.now()});toast(`Pronostico salvato: ${teamName(team)}.`);}
+  try{const doc=state.isOwner?who:state.myId;await state.db.doc("bets/"+key+"_"+doc).set({uid:doc,key,pick:team,at:Date.now()});toast(`Pronostico salvato: ${teamName(team)}.`);}
   catch(e){toast(e&&e.code==="permission-denied"?"Pronostico non accettato: o è appena stato chiuso, o l’organizzatore deve aggiungere le regole dei pronostici su Firebase.":errText(e));}
 }
 function betRules(){const v=fmtEur(betValue()),c=betCap();return `<ol class="steps">
@@ -1171,11 +1199,12 @@ function vBets(){
   let h=`<h2>Pronostici</h2>`+statusNotice()+`<p class="lead">Non giochi questa partita? Guardala e indovina chi vince: ogni pronostico giusto vale ${fmtEur(betValue())}.</p>`;
   if(state.isOwner&&state.betsErr) h+=`<div class="notice">Firebase non fa leggere i pronostici: aggiungi il blocco del file regole-pronostici.txt alle regole di Firestore.</div>`;
   if(m.phase!=="torneo"||!m.matches.length) return h+`<p>Si comincia quando parte il torneo.</p><h3>Come funziona</h3>${betRules()}`;
+  h+=chiSono();
   const open=m.matches.filter(x=>!x.done);
   if(open.length) h+=`<h3>Da giocare</h3><div class="rounds">${open.map(x=>`<div class="match"><div class="head"><span>Turno ${x.round}, ${esc(tierLabel(x))}</span><span>${betLocked(x)?"Chiusi":"Aperti"}</span></div><div class="side"><span>${esc(teamName(x.a))}${livesDots(x.la)}</span></div><div class="side"><span>${esc(teamName(x.b))}${livesDots(x.lb)}</span></div><a class="room" href="${esc(linkStanza(x))}" target="_blank" rel="noopener noreferrer">Guarda nella stanza ${esc(stanza(x))}</a>${betBox(x)}</div>`).join("")}</div>`;
   const t=betTable();
   h+=`<h3>Classifica${m.finished?"":" (provvisoria)"}</h3>`;
-  h+=t.rows.length?`<div class="scroll"><table style="max-width:640px"><thead><tr><th class="num">#</th><th>Giocatore</th><th class="num">Giusti</th><th class="num">Fatti</th><th class="num">In attesa</th><th class="num">Vinti</th></tr></thead><tbody>${t.rows.map((r,i)=>`<tr${r.id===state.myId?' class="me"':""}><td class="num">${i+1}</td><td>${avatarOf(r.id)}${esc(nickOf(r.id))}</td><td class="num"><strong>${r.ok}</strong></td><td class="num">${r.n}</td><td class="num">${r.wait}</td><td class="num">${fmtEur(r.eur)}</td></tr>`).join("")}</tbody></table></div>${t.capped?`<p class="hint">Raggiunto il massimo di ${fmtEur(betCap())}: ogni pronostico giusto vale ${t.each.toLocaleString("it-IT",{maximumFractionDigits:2})} €.</p>`:""}`:`<p class="muted">Ancora nessun pronostico.</p>`;
+  h+=t.rows.length?`<div class="scroll"><table style="max-width:640px"><thead><tr><th class="num">#</th><th>Giocatore</th><th class="num">Giusti</th><th class="num">Fatti</th><th class="num">In attesa</th><th class="num">Vinti</th></tr></thead><tbody>${t.rows.map((r,i)=>`<tr${r.id===votante()?' class="me"':""}><td class="num">${i+1}</td><td>${avatarOf(r.id)}${esc(nickOf(r.id))}</td><td class="num"><strong>${r.ok}</strong></td><td class="num">${r.n}</td><td class="num">${r.wait}</td><td class="num">${fmtEur(r.eur)}</td></tr>`).join("")}</tbody></table></div>${t.capped?`<p class="hint">Raggiunto il massimo di ${fmtEur(betCap())}: ogni pronostico giusto vale ${t.each.toLocaleString("it-IT",{maximumFractionDigits:2})} €.</p>`:""}`:`<p class="muted">Ancora nessun pronostico.</p>`;
   return h+`<h3>Come funziona</h3>${betRules()}`;
 }
 
@@ -1488,6 +1517,9 @@ document.addEventListener("click",e=>{
     "reg-del":async()=>{try{await state.db.doc("players/"+state.myId).delete();delete drafts.reg;toast("Iscrizione ritirata.");}catch(err){toast(errText(err));}},
     "score":()=>saveScore(id),
     "unscore":()=>unscore(id),
+    "claim":()=>chiedi($("#claimSel")?.value||""),
+    "link-ok":()=>{const c=(state.claims||[]).find(z=>z.id===id);if(!c)return;saveMeta(m=>{m.links=Object.assign({},m.links,{[c.id]:c.alias});return m;},`${nickOf(c.alias)} è collegato e può votare.`);},
+    "link-no":async()=>{try{await state.db.doc("players/"+id).delete();toast("Richiesta tolta.");}catch(e){toast(errText(e));}},
     "bet":()=>placeBet(id,b.dataset.team,b.dataset.uid),
     "bet-lock":()=>{const x=M().matches.find(z=>z.id===id);if(!x)return;const on=!betLocked(x);saveMeta(m=>{const z=m.matches.find(q=>q.id===id);if(!z)return null;lockBets(m,z,on);return m;},on?"Pronostici chiusi. Buona partita.":"Pronostici riaperti.");},
     "betset-save":()=>{const n=(k,d)=>{const t=String(dv("betset",k,d)).trim().replace(",",".");return t===""?0:+t;},v=n("value",betValue()),c=n("cap",betCap());
@@ -1584,7 +1616,7 @@ render(true);
     ()=>{clearTimeout(timer);state.metaReady=true;render();});
   db.collection("bets").onSnapshot(s=>{state.bets=s.docs.map(d=>d.data());state.betsErr=null;render();},e=>{state.betsErr=(e&&e.code)||"errore";render();});
   db.collection("shots").onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data().img;});state.shots=o;render();},()=>{});
-  db.collection("players").onSnapshot(s=>{state.players=s.docs.map(d=>Object.assign({id:d.id},d.data()));state.playersReady=true;settle(s);render();},
+  db.collection("players").onSnapshot(s=>{const tutti=s.docs.map(d=>Object.assign({id:d.id},d.data()));state.claims=tutti.filter(p=>p.alias);state.players=tutti.filter(p=>!p.alias);state.playersReady=true;settle(s);render();},
     ()=>{clearTimeout(timer);state.playersReady=true;render();});
 })();
 </script>
